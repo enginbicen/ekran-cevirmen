@@ -1,0 +1,71 @@
+EKRAN ÇEVİRMEN v6 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
+Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen
+==============================================================================
+
+Hiçbir şey seçmen gerekmez. Program öndeki pencereye (oyun, video oynatıcı,
+tarayıcı...) bakar ve varsayılan olarak SADECE ALTYAZILARI (ekranın alt kısmında
+çıkan konuşma yazılarını) Türkçeye çevirip orijinalin üstüne yazar.
+F8 ile ekrandaki bütün yazıları (menüler dahil) çeviren moda geçebilirsin.
+
+KURULUM (bir kez)
+1. python.org'dan Python 3.10 veya üstünü kur. Kurulumda "Add python.exe to PATH" kutusunu işaretle.
+2. baslat.bat dosyasına çift tıkla. İlk açılışta gerekli paketleri kendisi kurar (birkaç dakika).
+   Yönetici izni ister: kısayol tuşlarının oyun içinde çalışması için gerekli.
+3. Sonra oyununu ya da videonu aç. Çeviriler kendiliğinden görünür.
+
+KONTROL PANELİ
+Program açılınca ekranın sağ altında küçük bir kontrol paneli görünür. Buradan:
+- Çeviri dilini listeden seçebilir,
+- Sadece altyazıların mı yoksa bütün yazıların mı çevrileceğini seçebilir,
+- Çevirinin yazının üstünde mi alt bantta mı görüneceğini seçebilir,
+- Saydamlığı ayarlayabilir, duraklatıp gizleyebilir,
+- Son çeviriyi okuyabilir ve bütün kısayol tuşlarını görebilirsin.
+Paneli kapatmak programı da kapatır. Panel ekran kaydına ve çeviriye karışmaz.
+
+KISAYOLLAR (panel olmadan da çalışır)
+- F11 : Çeviri dilini değiştir (Türkçe → İngilizce → Almanca → Fransızca → İspanyolca → Rusça → Azerice)
+- F8  : Sadece altyazılar  <->  ekrandaki bütün yazılar
+- F6  : Görünüm değiştir: yazının üstünde  <->  alt bantta toplu (altyazı gibi)
+- F7  : Çevirileri gizle / göster
+- F9  : Duraklat / devam et
+- F10 : Kapat
+
+ÖNEMLİ
+- Oyunu "Kenarlıksız pencere" (Borderless / Windowed Fullscreen) modunda aç.
+  Özel tam ekran (Exclusive Fullscreen) modunda çeviriler oyunun arkasında kalabilir.
+- Windows 10 (2004 ve sonrası) veya Windows 11 önerilir.
+- Çeviri yazının ekrana gelmesinden yaklaşık 1 saniye sonra görünür (bilgisayarın hızına bağlı).
+- Netflix, Disney+ gibi korumalı videolar ekran görüntüsünde siyah çıktığı için okunamaz.
+  YouTube ve normal video dosyalarında çalışır.
+- Çeviri Google Translate ile yapılır, internet gerekir. Makine çevirisi bazen hatalı olabilir.
+- Açılışta sol üstte "çeviri bağlantısı çalışıyor" yazısını görmelisin. Görmezsen
+  klasördeki hata_kaydi.txt dosyasının içeriğini gönder.
+
+AYARLAR (ayarlar.json, ilk kapanıştan sonra oluşur)
+- "dil_listesi": F11 ile dolaşılacak diller. Örn. ["tr", "en", "ja"] yaparsan sadece bu üçü arasında geçer.
+  Dil kodları: tr, en, de, fr, es, it, pt, ru, az, nl, pl, uk, ja, ko, zh-CN, ar ...
+- "dil_tusu": F11 tarayıcıda tam ekranı da açıp kapatır. Sorun olursa "ctrl+f11" gibi başka bir tuş yaz.
+- "altyazi_bandi": altyazının arandığı bölge [sol, üst, sağ, alt] (0-1 arası oran).
+  Altyazı ekranın daha yukarısında çıkıyorsa üst değerini küçült (ör. 0.50).
+- "kaynak": "ekran" yaparsan aktif pencere yerine bütün ana ekranı okur.
+- "tarama_araligi_sn": düşürürsen daha sık okur ama işlemciyi daha çok yorar.
+- "min_harf": küçük HUD yazılarını atlamak için büyüt.
+- "saydamlik", "yazi_rengi", "arka_plan", "altyazi_yazi_boyutu": görünüm ayarları.
+
+GELİŞTİRİCİ
+- Engin BİÇEN
+- GitHub: https://github.com/enginbicen
+Hata bildirimi ve öneriler için GitHub sayfamdan ulaşabilirsin.
+
+ÖZEL TEŞEKKÜRLER
+Bu program aşağıdaki açık kaynak projeler sayesinde mümkün oldu. Emeği geçen herkese teşekkürler:
+- RapidOCR (RapidAI) ve PaddleOCR (PaddlePaddle) — yazı tanıma ve modelleri
+- ONNX Runtime (Microsoft) — yapay zekâ modellerinin çalıştırılması
+- OpenCV — görüntü işleme
+- python-mss (Mickaël Schoentgen) — hızlı ekran görüntüsü
+- Pillow, NumPy, Shapely, pyclipper, PyYAML, six — görüntü ve veri işleme
+- requests — internet bağlantısı
+- keyboard (BoppreH) — oyun içinde çalışan kısayol tuşları
+- Python ve Tkinter — programlama dili ve arayüz
+- Google Translate — çeviri hizmeti
+Lisans ayrıntıları LISANSLAR.txt dosyasındadır.

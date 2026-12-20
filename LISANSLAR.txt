@@ -1,0 +1,32 @@
+EKRAN ÇEVİRMEN — ÜÇÜNCÜ TARAF YAZILIM LİSANSLARI
+Geliştirici: Engin BİÇEN · https://github.com/enginbicen
+====================================================
+
+Ekran Çevirmen aşağıdaki açık kaynak yazılımları kullanır. Bu yazılımlar program
+paketinin içinde dağıtılmaz; ilk kurulumda pip ile resmî kaynaklarından indirilir.
+Her biri kendi lisansına tabidir ve telif hakları sahiplerine aittir.
+
+Paket                  Lisans                         Kaynak
+---------------------  -----------------------------  ----------------------------------------
+rapidocr_onnxruntime   Apache-2.0                     https://github.com/RapidAI/RapidOCR
+PaddleOCR modelleri    Apache-2.0                     https://github.com/PaddlePaddle/PaddleOCR
+onnxruntime            MIT                            https://github.com/microsoft/onnxruntime
+opencv-python          Apache-2.0                     https://github.com/opencv/opencv-python
+mss                    MIT                            https://github.com/BoboTiG/python-mss
+Pillow                 MIT-CMU                        https://python-pillow.org
+numpy                  BSD-3-Clause (ve diğerleri)    https://numpy.org
+shapely                BSD-3-Clause                   https://github.com/shapely/shapely
+pyclipper              MIT                            https://github.com/fonttools/pyclipper
+PyYAML                 MIT                            https://pyyaml.org
+six                    MIT                            https://github.com/benjaminp/six
+requests               Apache-2.0                     https://github.com/psf/requests
+keyboard               MIT                            https://github.com/boppreh/keyboard
+Python / Tkinter       PSF License / Tcl-Tk (BSD tarzı)  https://www.python.org
+
+Çeviri hizmeti
+--------------
+Çeviriler Google Translate hizmeti üzerinden yapılır. Google Translate bir yazılım
+kütüphanesi değil, Google'a ait bir çevrim içi hizmettir; kullanımı Google'ın
+hizmet koşullarına tabidir. Makine çevirileri hatalı olabilir.
+
+Lisans metinlerinin tamamına yukarıdaki kaynak bağlantılarından ulaşılabilir.
