@@ -1,50 +1,180 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="Ekran Çevirmen - oyun, film ve videolardaki altyazıları anlık Türkçeye çevirir" width="100%">
+
 # Ekran Çevirmen
 
-**Oyunlardaki ve videolardaki yabancı dildeki altyazıları anlık olarak Türkçeye çeviren Windows programı.**
+### Türkçe dil desteği olmayan oyunları, altyazısı bulunmayan filmleri ve yabancı videoları artık Türkçe takip et.
 
-Hiçbir alan seçmen gerekmez. Ekran Çevirmen öndeki pencereye (oyun, video oynatıcı, tarayıcı) bakar, ekranın altında çıkan altyazıları okur ve Türkçesini film altyazısı gibi siyah bir kutu içinde orijinal yazının tam üstüne yazar.
+**Oyun, film ve videolardaki yabancı dildeki altyazıları ekrandan okuyup anında Türkçeye çeviren, ücretsiz ve açık kaynak Windows programı.**
 
-> *English:* Ekran Çevirmen is a Windows tool that reads on-screen subtitles in games and videos (OCR) and overlays a live translation on top of them. Turkish by default; 16 target languages selectable.
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#kurulum)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Lisans](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.1-blueviolet)](#)
+[![Dil](https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-E30A17)](#kontrol-paneli)
 
-## Özellikler
+[Neler yapabilir?](#neler-yapabilir) · [Kurulum](#kurulum) · [Kullanım](#kullanım) · [SSS](#sık-sorulan-sorular)
 
-- **Otomatik altyazı algılama:** Altyazıların çıktığı alt bandı kendisi okur; menüleri ve HUD yazılarını atlar.
-- **Bütün yazılar modu:** İstersen menüler dahil ekrandaki tüm yazıları çevirir.
-- **Film altyazısı görünümü:** Opak siyah kutu, ortalanmış büyük beyaz yazı; orijinal altyazıyı örter.
-- **Kontrol paneli:** Türkçe veya İngilizce arayüz; dil, mod, görünüm, saydamlık, duraklat/gizle, son çeviri ve kısayollar tek pencerede.
-- **16 dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Azerice ve diğerleri. F11 ile hızlıca geçiş.
-- **Oyunu engellemez:** Çeviri katmanı fare tıklamalarını oyuna geçirir; panel ve çeviriler ekran kaydına girmez.
-- **Yerel OCR:** Yazı tanıma internetsiz, bilgisayarında çalışır (RapidOCR). Sadece çeviri için internet gerekir.
+</div>
+
+---
+
+## Bu program kimin için?
+
+En sevdiğin oyunda Türkçe dil seçeneği yok mu? İzlediğin filmin, dizinin ya da YouTube videosunun Türkçe altyazısı bulunmuyor mu? Türkçe yamasının çıkmasını aylarca beklemek istemiyor musun?
+
+**Ekran Çevirmen tam olarak bunun için yapıldı.** Ekranda yabancı dilde bir altyazı belirdiği anda okur, Türkçeye çevirir ve Türkçesini film altyazısı gibi orijinalin tam üstüne yazar. Oyunun ya da videonun dosyalarına dokunmaz, yama kurmaz. Altyazısı ekranda görünen neredeyse her şeyde çalışır.
+
+- 🎮 **Oyuncular:** Türkçe dil desteği veya Türkçe yaması olmayan oyunlarda hikâyeyi, diyalogları ve görevleri anlamak için
+- 🎬 **Film ve dizi izleyenler:** Türkçe altyazısı bulunmayan film, dizi ve belgeseller için
+- 📺 **YouTube ve yayın izleyenler:** Altyazılı yabancı videolar, oyun videoları ve yayın tekrarları için
+- 🌍 **Dil öğrenenler:** Arayüzü Türkçe bırakıp çeviriyi İngilizce, Almanca veya başka bir dile ayarlayarak pratik yapmak için
+- 🕹️ **Retro ve emülatör oyuncuları:** Japonca, Çince ya da İngilizce eski oyunlarda menüleri ve diyalogları anlamak için
+
+## Neler yapabilir?
+
+### 🎯 Altyazıları kendisi bulur, hiçbir şey seçmen gerekmez
+Program öndeki pencereye (oyun, video oynatıcı veya tarayıcı) kendisi bakar. Ekranın altyazı çıkan alt bandını sürekli izler. Yeni bir cümle belirince okur ve çevirir. Alan seçmek, ayar yapmak ya da tuşa basmak gerekmez: programı aç, oyununu başlat, o kadar.
+
+### 🎬 Gerçek film altyazısı görünümü
+Çeviri opak siyah bir kutuda, ortalanmış büyük beyaz yazıyla gösterilir. Kutu orijinal yabancı altyazının **tam üstüne oturur ve onu kapatır**, böylece ekranda iki altyazı birbirine karışmaz. Yazı boyutu oyundaki altyazının boyutuna göre otomatik ayarlanır.
+
+### 🧠 Akıllı okuma
+- İki satıra bölünmüş altyazıları **tek cümle olarak birleştirir**, böylece çeviri anlamlı olur.
+- Para göstergesi, cephane sayısı, skor gibi **HUD yazılarını atlar**.
+- Zaten Türkçe olan yazıları tekrar çevirmeye çalışmaz.
+- Yazı tanıma (OCR) yapay zekâ ile **tamamen bilgisayarında, internetsiz** çalışır. Dış kenarlı, gölgeli oyun yazılarını bile okur.
+
+### 📋 İki çalışma modu
+| Mod | Ne çevirir? | Ne zaman? |
+|-----|-------------|-----------|
+| **Sadece altyazılar** (varsayılan) | Ekranın altındaki konuşma ve diyalog altyazıları | Oyun oynarken, film ve video izlerken |
+| **Bütün yazılar** | Menüler, görev yazıları, ayarlar, ekrandaki her yazı | Oyunun menülerini ve arayüzünü anlamak için |
+
+Çeviriyi orijinalin **üstünde** ya da ekranın altında **toplu bir bant** halinde de gösterebilirsin.
+
+### 🌍 16 dile çeviri
+Varsayılan dil Türkçe. İstersen İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Rusça, Azerice, Felemenkçe, Lehçe, Ukraynaca, Japonca, Korece, Çince veya Arapçaya da çevirebilirsin. Oyun içinde **F11** ile diller arasında anında geçiş yapılır.
+
+### 🎛️ Kontrol paneli
+Ekranın köşesinde duran küçük bir pencereden her şeyi yönetirsin:
+- Çeviri dili, çalışma modu ve görünüm seçimi
+- Saydamlık ayarı
+- Duraklat / devam et, çevirileri gizle / göster
+- **Son çeviri** kutusu: kaçırdığın cümleyi geri oku
+- Bütün kısayol tuşlarının listesi
+- **Arayüz dili:** Türkçe veya English
+
+### 🛡️ Oyunu ve kaydını bozmaz
+- Çeviri katmanı **fare tıklamalarını geçirir**, oyunda farenle her şeyi yapmaya devam edersin.
+- Çeviriler ve panel **ekran görüntüsüne ve yayın kaydına girmez** (Windows 10 2004 ve üstü).
+- Oyun dosyalarına dokunmaz, hile ya da mod değildir. Sadece ekranı okur.
+- Ekran değişmediğinde okuma yapmaz, işlemciyi gereksiz yormaz.
+
+### ⌨️ Oyun içinde çalışan kısayollar
+| Tuş | İşlev |
+|-----|-------|
+| **F11** | Çeviri dilini değiştir |
+| **F8**  | Sadece altyazılar ↔ bütün yazılar |
+| **F6**  | Yazının üstünde ↔ alt bantta |
+| **F7**  | Çevirileri gizle / göster |
+| **F9**  | Duraklat / devam et |
+| **F10** | Programı kapat |
+
+## Nasıl çalışır?
+
+```mermaid
+flowchart LR
+    A["🖥️ Oyun / Film / Video"] --> B["📸 Ekranın altyazı bandı okunur"]
+    B --> C["🔍 Yapay zekâ ile yazı tanıma<br/>(internetsiz, bilgisayarında)"]
+    C --> D["🌍 Türkçeye çeviri"]
+    D --> E["🎬 Türkçe altyazı<br/>orijinalin üstünde"]
+```
+
+## Neden Ekran Çevirmen?
+
+| | Türkçe yama | Telefon kamerasıyla çeviri | **Ekran Çevirmen** |
+|---|:---:|:---:|:---:|
+| Her oyunda ve videoda çalışır | ❌ Sadece yaması olanlarda | ✅ | ✅ |
+| Beklemeden hemen kullanılır | ❌ Yamanın çıkmasını beklemek gerekir | ✅ | ✅ |
+| Ekranın üstünde, oynarken görünür | ✅ | ❌ Telefonu tutman gerekir | ✅ |
+| Oyun dosyalarını değiştirmez | ❌ | ✅ | ✅ |
+| Online modlarda sorun çıkarmaz | ❌ Çoğu zaman sorun çıkarır | ✅ | ✅ |
+| Ücretsiz | Çoğu zaman | Çoğu zaman | ✅ |
+| Çeviri kalitesi | ⭐ En iyisi (insan çevirisi) | Makine çevirisi | Makine çevirisi |
+
+> Bir oyunun kaliteli Türkçe yaması varsa onu kullanmak her zaman en iyisidir. Ekran Çevirmen, **yaması olmayan** her şey için yanındadır.
 
 ## Kurulum
 
-1. [Python 3.10 veya üstünü](https://www.python.org/downloads/) kur. Kurulumda **"Add python.exe to PATH"** kutusunu işaretle.
-2. Bu depoyu indir: yeşil **Code** düğmesi → **Download ZIP**, sonra zip'i bir klasöre çıkar.
-3. `baslat.bat` dosyasına çift tıkla. İlk açılışta gerekli paketleri kendisi kurar (birkaç dakika sürebilir).
+1. [Python 3.10 veya üstünü](https://www.python.org/downloads/) kur. Kurulumda **"Add python.exe to PATH"** kutusunu mutlaka işaretle.
+2. Bu sayfanın üstündeki yeşil **Code** düğmesi → **Download ZIP** ile programı indir ve bir klasöre çıkar.
+3. **`baslat.bat`** dosyasına çift tıkla. İlk açılışta gerekli her şeyi kendisi kurar (birkaç dakika sürebilir).
    Yönetici izni ister: kısayol tuşlarının oyun içinde çalışması için gereklidir.
+
+Bir dahaki seferde yine `baslat.bat`'a çift tıklaman yeterli, program saniyeler içinde açılır.
 
 ## Kullanım
 
-Programı aç, sonra oyununu ya da videonu başlat. Altyazılar kendiliğinden çevrilir.
+1. `baslat.bat` ile programı aç. Sağ altta kontrol paneli, sol üstte "çeviri bağlantısı çalışıyor" yazısı görünür.
+2. Oyununu ya da videonu aç. **Oyunun kendi altyazılarının açık olduğundan emin ol.**
+3. Oyunu **Kenarlıksız pencere** (Borderless / Windowed Fullscreen) modunda çalıştır.
+4. Altyazılar ekrana geldikçe Türkçeleri otomatik olarak üstünde belirir.
 
-| Tuş | İşlev |
-|-----|-------|
-| F11 | Çeviri dilini değiştir |
-| F8  | Sadece altyazılar ↔ bütün yazılar |
-| F6  | Yazının üstünde ↔ alt bantta |
-| F7  | Çevirileri gizle / göster |
-| F9  | Duraklat / devam et |
-| F10 | Programı kapat |
+## Sık sorulan sorular
 
-**İpuçları**
+<details>
+<summary><b>Hangi oyunlarda ve programlarda çalışır?</b></summary>
 
-- Oyunu **Kenarlıksız pencere** (Borderless / Windowed Fullscreen) modunda çalıştır. Özel tam ekran modunda çeviriler oyunun arkasında kalabilir.
-- Oyunun kendi altyazıları **açık** olmalı; program ekranda görünen yazıyı okur.
-- Altyazı ekranın daha yukarısında çıkıyorsa `ayarlar.json` içindeki `altyazi_bandi` değerini değiştir.
+Altyazısı ekranda yazı olarak görünen hemen her oyunda, video oynatıcıda (VLC, MPC, Windows Medya Oynatıcısı) ve tarayıcıda (YouTube, Twitch ve benzerleri) çalışır. Emülatörlerde de çalışır.
+</details>
+
+<details>
+<summary><b>Netflix, Disney+ veya Prime Video'da çalışır mı?</b></summary>
+
+Genellikle hayır. Bu platformlar korumalı içeriği ekran görüntüsünde siyah gösterir, bu yüzden program altyazıyı okuyamaz. YouTube ve bilgisayarındaki video dosyalarında sorunsuz çalışır.
+</details>
+
+<details>
+<summary><b>Çeviri ne kadar hızlı?</b></summary>
+
+Altyazı ekrana geldikten genellikle yaklaşık 1 saniye sonra Türkçesi görünür. Süre bilgisayarının hızına ve internet bağlantına göre değişir.
+</details>
+
+<details>
+<summary><b>Oyunda ban yer miyim? Hile sayılır mı?</b></summary>
+
+Program oyunun belleğine ya da dosyalarına dokunmaz, sadece ekran görüntüsünü okur ve üstüne bir pencere çizer. Ekran kaydı programları ve yayın araçları da aynı yöntemi kullanır. Yine de rekabetçi online oyunların kurallarını kendin kontrol etmeni öneririz.
+</details>
+
+<details>
+<summary><b>Konsolda (Xbox, PlayStation) çalışır mı?</b></summary>
+
+Hayır, yalnızca Windows bilgisayarlarda çalışır.
+</details>
+
+<details>
+<summary><b>Altyazı ekranın daha yukarısında çıkıyor, okumuyor.</b></summary>
+
+`ayarlar.json` dosyasındaki `altyazi_bandi` değerinin ikinci sayısını küçült (ör. `0.60` yerine `0.50`). Ya da kontrol panelinden **Bütün yazılar** moduna geç.
+</details>
+
+<details>
+<summary><b>Japonca, Korece veya Rusça oyunları çevirir mi?</b></summary>
+
+Şu anki yazı tanıma modeli Latin harfli dilleri (İngilizce, İspanyolca, Fransızca, Almanca vb.) ve Çinceyi okur. Japonca, Korece ve Kiril alfabesi desteği ileride eklenecek.
+</details>
+
+<details>
+<summary><b>Çeviri gelmiyor, "sunucu hatası" diyor.</b></summary>
+
+İnternet bağlantını kontrol et. Program çok sık istek gönderirse çeviri servisi kısa süreliğine sınırlama yapabilir. Program bu durumda kendisi bekleyip tekrar dener. Sorun sürerse klasördeki `hata_kaydi.txt` dosyasını [Issues](../../issues) bölümünden paylaş.
+</details>
 
 ## Ayarlar
 
-Ayarlar ilk kapanıştan sonra `ayarlar.json` dosyasına kaydedilir. Çoğu ayar kontrol panelinden değiştirilebilir; diğerleri:
+Çoğu ayar kontrol panelinden değiştirilir. İleri düzey ayarlar `ayarlar.json` dosyasındadır (ilk kapanıştan sonra oluşur):
 
 | Ayar | Açıklama |
 |------|----------|
@@ -53,23 +183,28 @@ Ayarlar ilk kapanıştan sonra `ayarlar.json` dosyasına kaydedilir. Çoğu ayar
 | `altyazi_bandi` | Altyazının arandığı bölge: `[sol, üst, sağ, alt]`, 0–1 arası oran |
 | `kaynak` | `pencere` (aktif pencere) veya `ekran` (tüm ana ekran) |
 | `tarama_araligi_sn` | Ekranın kaç saniyede bir okunacağı |
-| `min_guven` | OCR güven eşiği (0–1) |
+| `min_guven` | Yazı tanıma güven eşiği (0–1) |
 
-## Sınırlamalar
+## Bilinen sınırlamalar
 
-- Yalnızca Windows'ta çalışır (Windows 10 2004+ veya Windows 11 önerilir). Konsollarda çalışmaz.
-- Okuma modeli Latin harfli dilleri ve Çinceyi tanır. Japonca, Korece ve Kiril alfabesi için ek model gerekir.
-- Netflix, Disney+ gibi korumalı videolar ekran görüntüsünde siyah göründüğü için okunamaz.
-- Çeviri yazı ekrana geldikten yaklaşık 1 saniye sonra görünür; makine çevirisi hatalı olabilir.
-- Çeviriler Google Translate'in ücretsiz hizmetiyle yapılır; yoğun kullanımda geçici olarak sınırlanabilir.
+- Yalnızca Windows'ta çalışır (Windows 10 2004+ veya Windows 11 önerilir).
+- Çeviriler Google Translate ile yapılır, internet bağlantısı gerekir. Makine çevirisi bazen isimleri ya da deyimleri yanlış çevirebilir.
+- Altyazısı kapalı oyunlarda ya da sadece sesli konuşmalarda çevrilecek yazı olmadığı için çalışmaz.
+- Özel tam ekran (Exclusive Fullscreen) modunda çeviriler oyunun arkasında kalabilir.
 
-## Sorun giderme
+## Yol haritası
 
-- Açılışta sol üstte **"çeviri bağlantısı çalışıyor"** yazısını görmelisin.
-- Çeviri gelmiyorsa program klasöründeki `hata_kaydi.txt` dosyasına bak.
-- Kısayollar çalışmıyorsa programı yönetici olarak açtığından emin ol.
+- [ ] Tek tıkla açılan `.exe` sürümü (Python kurmadan)
+- [ ] Japonca, Korece ve Rusça yazı tanıma
+- [ ] İnternetsiz çeviri seçeneği
+- [ ] Oyuna göre hazır altyazı bölgesi ayarları
+- [ ] Sesli konuşmaları yazıya döküp çevirme
 
-Hata bildirmek veya öneri için [Issues](../../issues) bölümünü kullanabilirsin.
+Bir fikrin mi var? [Issues](../../issues) bölümünden yaz.
+
+## Destek ol
+
+Program işine yaradıysa sayfanın sağ üstündeki **⭐ Star** düğmesine basarak destek olabilirsin. Böylece daha çok kişi programı bulur. Oyuncu ve film izleyen arkadaşlarınla paylaşmayı unutma! 🙌
 
 ## Özel Teşekkürler
 
@@ -99,3 +234,21 @@ Copyright © 2026 **Engin BİÇEN** · [GitHub](https://github.com/enginbicen) �
 
 - GitHub: [github.com/enginbicen](https://github.com/enginbicen)
 - LinkedIn: [linkedin.com/in/enginbicen](https://www.linkedin.com/in/enginbicen/)
+
+---
+
+<details>
+<summary><b>🇬🇧 English</b></summary>
+
+**Ekran Çevirmen** is a free, open-source Windows tool that reads foreign-language subtitles in games, movies and videos straight from your screen (OCR) and overlays a live translation on top of them, styled like real movie subtitles.
+
+- Detects subtitles automatically, no region selection needed
+- Subtitles-only or all-text mode (menus, quests, UI)
+- 16 target languages, switch in-game with F11
+- Local AI OCR (RapidOCR), click-through overlay hidden from screen capture
+- Control panel with Turkish or English interface
+
+Install Python 3.10+, download this repository as ZIP and run `baslat.bat`.
+</details>
+
+<sub>Anahtar kelimeler: oyun çeviri programı, anlık altyazı çevirisi, ekran çeviri, OCR çeviri, Türkçe altyazı, oyun Türkçe yapma, Türkçe yama alternatifi, film altyazı çevirisi, dizi altyazı çeviri, YouTube altyazı Türkçe, gerçek zamanlı çeviri, game translator, real-time screen translator, subtitle translator</sub>

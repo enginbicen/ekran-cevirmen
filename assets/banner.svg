@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1020"/><stop offset="0.55" stop-color="#121A33"/><stop offset="1" stop-color="#1B1035"/>
+    </linearGradient>
+    <linearGradient id="sahne" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6A85C"/><stop offset="0.45" stop-color="#C8607A"/><stop offset="1" stop-color="#2A2556"/>
+    </linearGradient>
+    <linearGradient id="vurgu" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4F8CFF"/><stop offset="1" stop-color="#A66BFF"/>
+    </linearGradient>
+    <radialGradient id="parilti" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4F8CFF" stop-opacity="0.35"/><stop offset="1" stop-color="#4F8CFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="ekran"><rect x="640" y="70" width="580" height="326" rx="14"/></clipPath>
+  </defs>
+  <rect width="1280" height="520" fill="url(#bg)"/>
+  <circle cx="930" cy="240" r="330" fill="url(#parilti)"/>
+  <!-- ince ızgara -->
+  <g stroke="#FFFFFF" stroke-opacity="0.035">
+    <path d="M0 104H1280M0 208H1280M0 312H1280M0 416H1280M160 0V520M320 0V520M480 0V520M640 0V520M800 0V520M960 0V520M1120 0V520"/>
+  </g>
+
+  <!-- sol: başlık -->
+  <g font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">
+    <rect x="72" y="92" width="196" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+    <circle cx="94" cy="109" r="5" fill="#34C759"/>
+    <text x="108" y="115" font-size="15" fill="#C9D1E3" font-weight="600">Canlı OCR çevirisi</text>
+    <text x="70" y="196" font-size="64" font-weight="800" fill="#FFFFFF">Ekran</text>
+    <text x="70" y="264" font-size="64" font-weight="800" fill="url(#vurgu)">Çevirmen</text>
+    <text x="72" y="314" font-size="21" fill="#B8C1D6">Oyun, film ve videolardaki yabancı</text>
+    <text x="72" y="344" font-size="21" fill="#B8C1D6">altyazıları anında Türkçeye çevirir.</text>
+    <g font-size="15" font-weight="600" fill="#E8EAED">
+      <rect x="72" y="380" width="112" height="34" rx="8" fill="#FFFFFF" fill-opacity="0.07"/>
+      <text x="92" y="402">Windows</text>
+      <rect x="194" y="380" width="128" height="34" rx="8" fill="#FFFFFF" fill-opacity="0.07"/>
+      <text x="212" y="402">Ücretsiz</text>
+      <rect x="332" y="380" width="150" height="34" rx="8" fill="#FFFFFF" fill-opacity="0.07"/>
+      <text x="350" y="402">Açık kaynak</text>
+    </g>
+    <text x="72" y="470" font-size="15" fill="#7F8AA3">Engin BİÇEN · github.com/enginbicen</text>
+  </g>
+
+  <!-- sağ: stilize oyun ekranı -->
+  <rect x="632" y="62" width="596" height="342" rx="20" fill="#000000" fill-opacity="0.45"/>
+  <g clip-path="url(#ekran)">
+    <rect x="640" y="70" width="580" height="326" fill="url(#sahne)"/>
+    <circle cx="1060" cy="170" r="46" fill="#FFE3A3" fill-opacity="0.9"/>
+    <path d="M640 300 L760 230 L850 275 L960 205 L1080 262 L1220 215 V396 H640Z" fill="#3A2C5C"/>
+    <path d="M640 330 L720 300 L820 322 L930 286 L1040 318 L1150 292 L1220 305 V396 H640Z" fill="#231C40"/>
+    <rect x="640" y="356" width="580" height="40" fill="#120E24"/>
+    <!-- silüetler -->
+    <g fill="#0E0B1C">
+      <circle cx="790" cy="262" r="13"/><path d="M772 278 h36 l6 62 h-48z"/>
+      <circle cx="905" cy="268" r="12"/><path d="M888 283 h34 l5 57 h-44z"/>
+    </g>
+    <!-- HUD -->
+    <g font-family="Segoe UI, DejaVu Sans, sans-serif" font-weight="700" fill="#FFFFFF" fill-opacity="0.85">
+      <text x="1150" y="100" font-size="18">$4,290</text>
+      <circle cx="680" cy="104" r="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3"/>
+    </g>
+    <!-- orijinal altyazı (soluk) -->
+    <text x="930" y="300" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif"
+          font-size="17" fill="#FFFFFF" fill-opacity="0.55">Listen, I don't want any trouble here.</text>
+    <!-- Türkçe çeviri kutusu -->
+    <rect x="726" y="320" width="408" height="48" rx="6" fill="#000000"/>
+    <text x="930" y="351" text-anchor="middle" font-family="Segoe UI, DejaVu Sans, sans-serif"
+          font-size="21" font-weight="600" fill="#FFFFFF">Dinle, burada bela istemiyorum.</text>
+  </g>
+  <!-- ok -->
+  <g fill="none" stroke="url(#vurgu)" stroke-width="3" stroke-linecap="round">
+    <path d="M1180 296 C 1214 306, 1214 336, 1146 344"/>
+    <path d="M1158 334 L1144 345 L1160 352"/>
+  </g>
+  <g font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="14" font-weight="700">
+    <rect x="1086" y="420" width="142" height="30" rx="15" fill="url(#vurgu)"/>
+    <text x="1157" y="440" text-anchor="middle" fill="#FFFFFF">EN → TR  anlık</text>
+  </g>
+</svg>
