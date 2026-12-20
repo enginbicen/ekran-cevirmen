@@ -7,7 +7,7 @@
 #  Üçüncü taraf lisansları ve teşekkürler: LISANSLAR.txt
 # ==========================================================================
 """
-Ekran Çevirmen v6.1 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
+Ekran Çevirmen v6.2 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
 Hiçbir alan seçmen gerekmez: oyun, video, menü, altyazı... aktif pencerede
 görünen bütün yazıları bulur ve Türkçesini orijinalin üstüne yazar.
 
@@ -31,7 +31,7 @@ import threading
 import time
 import tkinter as tk
 
-SURUM = "6.1"
+SURUM = "6.2"
 GELISTIRICI = "Engin BİÇEN"
 GITHUB = "https://github.com/enginbicen"
 LINKEDIN = "https://www.linkedin.com/in/enginbicen/"
@@ -190,9 +190,40 @@ ANAHTAR_RENK = "#010203"          # kaplama penceresinde saydam olan renk
 # --------------------------------------------------------------------------
 # Yardımcılar
 # --------------------------------------------------------------------------
+def sistem_dili():
+    """Bilgisayarın arayüz dilinin kısa kodu: "tr", "en", "de"... (bilinmiyorsa "")."""
+    try:
+        import locale
+        if sys.platform.startswith("win"):
+            lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            ad = locale.windows_locale.get(lcid, "")
+        else:
+            ad = locale.getlocale()[0] or os.environ.get("LANG", "")
+    except Exception:
+        ad = ""
+    return ad.replace("-", "_").split("_")[0].split(".")[0].lower()
+
+
+def ilk_acilis_dili(ayarlar):
+    """İlk açılışta: sistem Türkçe değilse arayüz İngilizce, çeviri dili sistem dili olsun."""
+    kod = sistem_dili()
+    if not kod or kod == "tr":
+        return
+    ayarlar["arayuz_dili"] = "en"
+    hedef = {"zh": "zh-CN"}.get(kod, kod)
+    ayarlar["hedef_dil"] = hedef if hedef in DIL_KODLARI else "en"
+    liste = list(ayarlar["dil_listesi"])
+    if ayarlar["hedef_dil"] in liste:
+        liste.remove(ayarlar["hedef_dil"])
+    ayarlar["dil_listesi"] = [ayarlar["hedef_dil"]] + liste
+
+
 def ayarlari_yukle():
     ayarlar = dict(VARSAYILAN_AYARLAR)
-    if os.path.exists(AYAR_DOSYASI):
+    ayarlar["dil_listesi"] = list(VARSAYILAN_AYARLAR["dil_listesi"])
+    if not os.path.exists(AYAR_DOSYASI):
+        ilk_acilis_dili(ayarlar)
+    else:
         try:
             with open(AYAR_DOSYASI, "r", encoding="utf-8") as f:
                 ayarlar.update(json.load(f))

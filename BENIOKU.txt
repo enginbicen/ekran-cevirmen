@@ -1,4 +1,4 @@
-EKRAN ÇEVİRMEN v6.1 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
+EKRAN ÇEVİRMEN v6.2 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
 Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen  ·  https://www.linkedin.com/in/enginbicen/
 ==============================================================================
 

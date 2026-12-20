@@ -1,5 +1,7 @@
 <div align="center">
 
+**🌍 Dil:** 🇹🇷 **Türkçe** · [🇬🇧 English](README.en.md)
+
 <img src="assets/banner.png" alt="Ekran Çevirmen - oyun, film ve videolardaki altyazıları anlık Türkçeye çevirir" width="100%">
 
 # Ekran Çevirmen
@@ -11,7 +13,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#kurulum)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.1-blueviolet)](#)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.2-blueviolet)](#)
 [![Dil](https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-E30A17)](#kontrol-paneli)
 
 [Neler yapabilir?](#neler-yapabilir) · [Kurulum](#kurulum) · [Kullanım](#kullanım) · [SSS](#sık-sorulan-sorular)
@@ -199,8 +201,13 @@ Hayır, yalnızca Windows bilgisayarlarda çalışır.
 - [ ] İnternetsiz çeviri seçeneği
 - [ ] Oyuna göre hazır altyazı bölgesi ayarları
 - [ ] Sesli konuşmaları yazıya döküp çevirme
+- [ ] Daha fazla arayüz dili
 
 Bir fikrin mi var? [Issues](../../issues) bölümünden yaz.
+
+## 🌐 Çeviriye katkı ver
+
+Ekran Çevirmen'in arayüzünü ve tanıtım sayfasını kendi diline çevirmek ister misin? [Issues](../../issues) bölümünden hangi dili üstlenmek istediğini yaz. Arayüz metinlerinin hepsi `ekran_cevirmen.py` içinde tek bir yerde (`METINLER` tablosu) duruyor. Yeni bir dil eklemek için `"en"` bloğunu kopyalayıp çevirmen yeterli.
 
 ## Destek ol
 
@@ -237,18 +244,6 @@ Copyright © 2026 **Engin BİÇEN** · [GitHub](https://github.com/enginbicen) �
 
 ---
 
-<details>
-<summary><b>🇬🇧 English</b></summary>
-
-**Ekran Çevirmen** is a free, open-source Windows tool that reads foreign-language subtitles in games, movies and videos straight from your screen (OCR) and overlays a live translation on top of them, styled like real movie subtitles.
-
-- Detects subtitles automatically, no region selection needed
-- Subtitles-only or all-text mode (menus, quests, UI)
-- 16 target languages, switch in-game with F11
-- Local AI OCR (RapidOCR), click-through overlay hidden from screen capture
-- Control panel with Turkish or English interface
-
-Install Python 3.10+, download this repository as ZIP and run `baslat.bat`.
-</details>
+🇬🇧 **English speaker?** Read the [English version of this page](README.en.md).
 
 <sub>Anahtar kelimeler: oyun çeviri programı, anlık altyazı çevirisi, ekran çeviri, OCR çeviri, Türkçe altyazı, oyun Türkçe yapma, Türkçe yama alternatifi, film altyazı çevirisi, dizi altyazı çeviri, YouTube altyazı Türkçe, gerçek zamanlı çeviri, game translator, real-time screen translator, subtitle translator</sub>
