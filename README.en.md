@@ -13,8 +13,10 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#installation)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/version-6.3-blueviolet)](#)
+[![Version](https://img.shields.io/badge/version-6.4-blueviolet)](#)
 [![Interface](https://img.shields.io/badge/interface-English%20%7C%20T%C3%BCrk%C3%A7e-E30A17)](#control-panel)
+
+### [⬇️ Download EkranCevirmen.exe](https://github.com/enginbicen/ekran-cevirmen/releases/latest/download/EkranCevirmen.exe)
 
 [What can it do?](#what-can-it-do) · [Installation](#installation) · [Usage](#usage) · [FAQ](#faq)
 
@@ -114,12 +116,25 @@ flowchart LR
 
 ## Installation
 
-1. Install [Python 3.10 or newer](https://www.python.org/downloads/). During setup, make sure to tick **"Add python.exe to PATH"**.
-2. Click the green **Code** button at the top of this page → **Download ZIP**, then extract it to a folder.
-3. Double-click **`baslat.bat`**. On first launch it installs everything it needs (this can take a few minutes).
-   It asks for administrator rights: these are needed for the hotkeys to work inside games.
+**No Python needed.**
 
-Next time, just double-click `baslat.bat` again and the program opens in seconds.
+1. Download **[EkranCevirmen.exe](https://github.com/enginbicen/ekran-cevirmen/releases/latest/download/EkranCevirmen.exe)** and put it in any folder.
+2. Double-click it. If it asks for administrator rights, click **Yes** (needed for the hotkeys to work in games).
+3. Start your game or video. Subtitles are translated automatically.
+
+> ⚠️ **If "Windows protected your PC" appears:** click **More info** → **Run anyway**. Windows shows this because the program is open source and not digitally signed. The full source code is in this repository.
+
+The first launch can take a few seconds while the text recognition model loads. Settings (`ayarlar.json`) and the error log are saved next to the `.exe`.
+
+<details>
+<summary>For developers: run from source with Python</summary>
+
+1. Install [Python 3.10+](https://www.python.org/downloads/) (tick "Add python.exe to PATH").
+2. **Code** → **Download ZIP**, then extract.
+3. Double-click `baslat.bat`. It installs the packages on first launch.
+
+On every update, [GitHub Actions](.github/workflows/windows-exe.yml) builds the `.exe`, self-tests it and publishes it to [Releases](https://github.com/enginbicen/ekran-cevirmen/releases).
+</details>
 
 ## Usage
 
@@ -205,7 +220,8 @@ Most settings are changed from the control panel. Advanced settings live in `aya
 
 ## Roadmap
 
-- [ ] One-click `.exe` build (no Python needed)
+- [x] One-click `.exe` build (no Python needed)
+- [x] [Android version](https://github.com/enginbicen/ekran-cevirmen-android)
 - [ ] Japanese, Korean and Russian text recognition
 - [ ] Offline translation option
 - [ ] Ready-made subtitle regions per game

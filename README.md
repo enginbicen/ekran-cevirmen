@@ -13,8 +13,10 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#kurulum)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.3-blueviolet)](#)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.4-blueviolet)](#)
 [![Dil](https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-E30A17)](#kontrol-paneli)
+
+### [⬇️ EkranCevirmen.exe'yi indir](https://github.com/enginbicen/ekran-cevirmen/releases/latest/download/EkranCevirmen.exe)
 
 [Neler yapabilir?](#neler-yapabilir) · [Kurulum](#kurulum) · [Kullanım](#kullanım) · [SSS](#sık-sorulan-sorular)
 
@@ -114,12 +116,25 @@ flowchart LR
 
 ## Kurulum
 
-1. [Python 3.10 veya üstünü](https://www.python.org/downloads/) kur. Kurulumda **"Add python.exe to PATH"** kutusunu mutlaka işaretle.
-2. Bu sayfanın üstündeki yeşil **Code** düğmesi → **Download ZIP** ile programı indir ve bir klasöre çıkar.
-3. **`baslat.bat`** dosyasına çift tıkla. İlk açılışta gerekli her şeyi kendisi kurar (birkaç dakika sürebilir).
-   Yönetici izni ister: kısayol tuşlarının oyun içinde çalışması için gereklidir.
+**Python kurmana gerek yok.**
 
-Bir dahaki seferde yine `baslat.bat`'a çift tıklaman yeterli, program saniyeler içinde açılır.
+1. **[EkranCevirmen.exe](https://github.com/enginbicen/ekran-cevirmen/releases/latest/download/EkranCevirmen.exe)** dosyasını indir ve istediğin bir klasöre koy.
+2. Çift tıkla. Yönetici izni sorarsa **Evet** de (kısayol tuşlarının oyun içinde çalışması için).
+3. Oyununu ya da videonu aç. Altyazılar kendiliğinden çevrilir.
+
+> ⚠️ **"Windows kişisel bilgisayarınızı korudu" uyarısı çıkarsa:** **Ek bilgi** → **Yine de çalıştır**'a bas. Program açık kaynaklı ve dijital olarak imzasız olduğu için Windows bu uyarıyı gösterir. Kaynak kodun tamamı bu depoda.
+
+İlk açılış, yazı tanıma modeli açıldığı için birkaç saniye sürebilir. Ayarlar (`ayarlar.json`) ve hata kaydı `.exe` ile aynı klasöre kaydedilir.
+
+<details>
+<summary>Geliştiriciler için: Python ile kaynaktan çalıştırma</summary>
+
+1. [Python 3.10+](https://www.python.org/downloads/) kur ("Add python.exe to PATH" işaretli).
+2. **Code** → **Download ZIP** ile indirip çıkar.
+3. `baslat.bat` dosyasına çift tıkla. İlk açılışta paketleri kendisi kurar.
+
+Her güncellemede [GitHub Actions](.github/workflows/windows-exe.yml) `.exe`'yi otomatik derler, kendini test eder ve [Releases](https://github.com/enginbicen/ekran-cevirmen/releases) sayfasına koyar.
+</details>
 
 ## Kullanım
 
@@ -204,7 +219,8 @@ Hayır, yalnızca Windows bilgisayarlarda çalışır.
 
 ## Yol haritası
 
-- [ ] Tek tıkla açılan `.exe` sürümü (Python kurmadan)
+- [x] Tek tıkla açılan `.exe` sürümü (Python kurmadan)
+- [x] [Android sürümü](https://github.com/enginbicen/ekran-cevirmen-android)
 - [ ] Japonca, Korece ve Rusça yazı tanıma
 - [ ] İnternetsiz çeviri seçeneği
 - [ ] Oyuna göre hazır altyazı bölgesi ayarları

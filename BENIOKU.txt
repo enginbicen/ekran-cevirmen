@@ -1,4 +1,4 @@
-EKRAN ÇEVİRMEN v6.3 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
+EKRAN ÇEVİRMEN v6.4 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
 Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen  ·  https://www.linkedin.com/in/enginbicen/
 ==============================================================================
 
@@ -7,11 +7,13 @@ tarayıcı...) bakar ve varsayılan olarak SADECE ALTYAZILARI (ekranın alt kıs
 çıkan konuşma yazılarını) Türkçeye çevirip orijinalin üstüne yazar.
 F8 ile ekrandaki bütün yazıları (menüler dahil) çeviren moda geçebilirsin.
 
-KURULUM (bir kez)
-1. python.org'dan Python 3.10 veya üstünü kur. Kurulumda "Add python.exe to PATH" kutusunu işaretle.
-2. baslat.bat dosyasına çift tıkla. İlk açılışta gerekli paketleri kendisi kurar (birkaç dakika).
-   Yönetici izni ister: kısayol tuşlarının oyun içinde çalışması için gerekli.
-3. Sonra oyununu ya da videonu aç. Çeviriler kendiliğinden görünür.
+KURULUM
+- EkranCevirmen.exe dosyasına çift tıkla. Python kurmana gerek yok.
+  Yönetici izni sorarsa "Evet" de: kısayol tuşlarının oyun içinde çalışması için gerekli.
+- "Windows kişisel bilgisayarınızı korudu" uyarısı çıkarsa: "Ek bilgi" -> "Yine de çalıştır".
+  (Program açık kaynaklı ve imzasız olduğu için bu uyarı çıkar.)
+- Sonra oyununu ya da videonu aç. Çeviriler kendiliğinden görünür.
+- Kaynak koddan çalıştırmak istersen: Python 3.10+ kur ve baslat.bat'a çift tıkla.
 
 KONTROL PANELİ
 Program açılınca ekranın sağ altında küçük bir kontrol paneli görünür. Buradan:
