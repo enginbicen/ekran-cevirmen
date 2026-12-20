@@ -7,7 +7,7 @@
 #  Üçüncü taraf lisansları ve teşekkürler: LISANSLAR.txt
 # ==========================================================================
 """
-Ekran Çevirmen v6.3 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
+Ekran Çevirmen v6.4 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
 Hiçbir alan seçmen gerekmez: oyun, video, menü, altyazı... aktif pencerede
 görünen bütün yazıları bulur ve Türkçesini orijinalin üstüne yazar.
 
@@ -32,13 +32,39 @@ import threading
 import time
 import tkinter as tk
 
-SURUM = "6.3"
+SURUM = "6.4"
 GELISTIRICI = "Engin BİÇEN"
 GITHUB = "https://github.com/enginbicen"
 LINKEDIN = "https://www.linkedin.com/in/enginbicen/"
 IMZA = f"Ekran Çevirmen v{SURUM}  ·  {GELISTIRICI}  ·  github.com/enginbicen"
 
-AYAR_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayarlar.json")
+def _veri_klasoru():
+    """Ayar ve kayıt dosyalarının klasörü.
+    .exe olarak çalışırken .exe'nin yanı; yazılamıyorsa (ör. Program Files) %APPDATA%\\EkranCevirmen."""
+    if getattr(sys, "frozen", False):
+        klasor = os.path.dirname(sys.executable)
+    else:
+        klasor = os.path.dirname(os.path.abspath(__file__))
+    try:
+        deneme = os.path.join(klasor, ".yazma_testi")
+        with open(deneme, "w") as f:
+            f.write("")
+        os.remove(deneme)
+        return klasor
+    except Exception:
+        yedek = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "EkranCevirmen")
+        os.makedirs(yedek, exist_ok=True)
+        return yedek
+
+
+VERI_KLASORU = _veri_klasoru()
+
+
+def kaynak_yolu(goreli):
+    """Pakete gömülü dosyanın yolu (.exe içinde ya da kaynak koddan çalışırken)."""
+    temel = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(temel, goreli)
+AYAR_DOSYASI = os.path.join(VERI_KLASORU, "ayarlar.json")
 
 VARSAYILAN_AYARLAR = {
     "hedef_dil": "tr",
@@ -704,7 +730,7 @@ class Cevirmen:
 
 def hata_kaydet(metin):
     try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hata_kaydi.txt"),
+        with open(os.path.join(VERI_KLASORU, "hata_kaydi.txt"),
                   "a", encoding="utf-8") as f:
             f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + metin + "\n")
     except Exception:
@@ -980,6 +1006,11 @@ class KontrolPaneli:
         a = uyg.ayarlar
         self.p = p = tk.Toplevel(uyg.kok)
         p.title(f"Ekran Çevirmen v{SURUM}")
+        if WINDOWS:
+            try:
+                p.iconbitmap(kaynak_yolu(os.path.join("assets", "icon.ico")))
+            except Exception:
+                pass
         p.configure(bg=self.ARKA)
         p.resizable(False, False)
         p.attributes("-topmost", True)
@@ -1333,5 +1364,39 @@ class Uygulama:
         self.kok.mainloop()
 
 
+def kendini_test_et(cikti_yolu):
+    """Derleme sonrası denetim: paketlenmiş .exe'de yazı tanıma modeli ve kütüphaneler var mı?"""
+    satirlar = []
+    try:
+        import numpy as np
+        import mss  # noqa: F401
+        import requests  # noqa: F401
+        from PIL import Image, ImageDraw
+        okuyucu = Okuyucu(0.5)
+        resim = Image.new("RGB", (640, 120), (0, 0, 0))
+        ImageDraw.Draw(resim).text((20, 40), "HELLO WORLD TEST", fill=(255, 255, 255))
+        okuyucu.bloklar(np.array(resim.resize((1280, 240))))
+        satirlar.append("OCR modeli: OK")
+        satirlar.append("Surum: " + SURUM)
+        satirlar.append("SONUC: BASARILI")
+        kod = 0
+    except Exception:
+        import traceback
+        satirlar.append(traceback.format_exc())
+        satirlar.append("SONUC: HATA")
+        kod = 1
+    with open(cikti_yolu, "w", encoding="utf-8") as f:
+        f.write("\n".join(satirlar))
+    return kod
+
+
+def _yakalanmamis_hata(tur, deger, iz):
+    import traceback
+    hata_kaydet("Beklenmeyen hata:\n" + "".join(traceback.format_exception(tur, deger, iz)))
+
+
 if __name__ == "__main__":
+    if "--kendini-test-et" in sys.argv:
+        sys.exit(kendini_test_et(sys.argv[-1]))
+    sys.excepthook = _yakalanmamis_hata
     Uygulama().calistir()

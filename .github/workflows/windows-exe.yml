@@ -1,0 +1,94 @@
+name: Windows .exe derleme
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Paketleri kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Sürüm numarası
+        shell: bash
+        run: |
+          SURUM=$(grep -oP '^SURUM = "\K[^"]+' ekran_cevirmen.py)
+          echo "SURUM=$SURUM" >> "$GITHUB_ENV"
+
+      - name: .exe derle
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed --uac-admin
+          --name EkranCevirmen
+          --icon assets/icon.ico
+          --add-data "assets/icon.ico;assets"
+          --collect-all rapidocr_onnxruntime
+          --collect-binaries onnxruntime
+          ekran_cevirmen.py
+
+      - name: Kendini test et (model ve kütüphaneler pakette mi?)
+        shell: pwsh
+        run: |
+          $sonuc = "$env:RUNNER_TEMP\kendini-test.txt"
+          $p = Start-Process -FilePath "dist\EkranCevirmen.exe" -ArgumentList "--kendini-test-et", $sonuc -Wait -PassThru
+          Get-Content $sonuc
+          if ($p.ExitCode -ne 0) { throw "Kendini test etme başarısız (çıkış kodu $($p.ExitCode))" }
+
+      - name: Dağıtım paketi
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force paket | Out-Null
+          Copy-Item dist\EkranCevirmen.exe paket\
+          Copy-Item BENIOKU.txt, LICENSE, LISANSLAR.txt paket\
+          Compress-Archive -Path paket\* -DestinationPath "EkranCevirmen-v$env:SURUM-Windows.zip" -Force
+
+      - name: Derleme çıktısı
+        uses: actions/upload-artifact@v4
+        with:
+          name: EkranCevirmen-Windows
+          path: |
+            dist/EkranCevirmen.exe
+            EkranCevirmen-v*-Windows.zip
+
+      - name: GitHub sürümü (Release) yayınla
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.SURUM }}
+          target_commitish: ${{ github.sha }}
+          name: "Ekran Çevirmen v${{ env.SURUM }} (Windows)"
+          make_latest: "true"
+          files: |
+            dist/EkranCevirmen.exe
+            EkranCevirmen-v${{ env.SURUM }}-Windows.zip
+          body: |
+            ## 🎮 Ekran Çevirmen v${{ env.SURUM }}
+
+            Oyun, film ve videolardaki yabancı altyazıları anında Türkçeye çevirir. **Python kurmana gerek yok.**
+
+            ### ⬇️ Kurulum
+            1. Aşağıdan **`EkranCevirmen.exe`** dosyasını indir.
+            2. Çift tıkla. Yönetici izni sorarsa **Evet** de (kısayol tuşlarının oyun içinde çalışması için).
+            3. Oyununu ya da videonu aç. Altyazılar kendiliğinden çevrilir.
+
+            > ⚠️ **"Windows kişisel bilgisayarınızı korudu" uyarısı çıkarsa:** **Ek bilgi** → **Yine de çalıştır**'a bas. Program açık kaynaklı ve imzasız olduğu için Windows bu uyarıyı gösterir. Kaynak kodun tamamı bu depoda.
+
+            İlk açılış, yazı tanıma modeli açıldığı için birkaç saniye sürebilir. Ayarlar ve hata kaydı `.exe` ile aynı klasöre kaydedilir.
+
+            🇬🇧 **English:** Download `EkranCevirmen.exe` and double-click it. No Python needed. If Windows SmartScreen appears, click **More info → Run anyway** (the app is open source and unsigned).
+
+            Geliştirici: **Engin BİÇEN** · [GitHub](https://github.com/enginbicen) · [LinkedIn](https://www.linkedin.com/in/enginbicen/)
