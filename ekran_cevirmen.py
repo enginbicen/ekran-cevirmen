@@ -7,7 +7,7 @@
 #  Üçüncü taraf lisansları ve teşekkürler: LISANSLAR.txt
 # ==========================================================================
 """
-Ekran Çevirmen v6.2 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
+Ekran Çevirmen v6.3 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
 Hiçbir alan seçmen gerekmez: oyun, video, menü, altyazı... aktif pencerede
 görünen bütün yazıları bulur ve Türkçesini orijinalin üstüne yazar.
 
@@ -22,6 +22,7 @@ Kısayollar (oyun açıkken de çalışır):
 
 import ctypes
 import difflib
+import html
 import json
 import os
 import queue
@@ -31,7 +32,7 @@ import threading
 import time
 import tkinter as tk
 
-SURUM = "6.2"
+SURUM = "6.3"
 GELISTIRICI = "Engin BİÇEN"
 GITHUB = "https://github.com/enginbicen"
 LINKEDIN = "https://www.linkedin.com/in/enginbicen/"
@@ -42,6 +43,12 @@ AYAR_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayarlar
 VARSAYILAN_AYARLAR = {
     "hedef_dil": "tr",
     "arayuz_dili": "tr",          # panel ve mesajların dili: "tr" veya "en"
+    # Çeviri servisleri, bu sırayla denenir; biri sınıra takılırsa sıradakine geçilir.
+    "ceviri_servisleri": ["deepl", "google", "microsoft", "google2", "lingva", "mymemory", "libretranslate"],
+    "deepl_anahtar": "",          # isteğe bağlı: ücretsiz DeepL API anahtarı (deepl.com/pro-api)
+    "mymemory_eposta": "",        # isteğe bağlı: MyMemory günlük kotasını artırır
+    "libretranslate_url": "",     # isteğe bağlı: ör. kendi LibreTranslate sunucun
+    "libretranslate_anahtar": "",
     "dil_listesi": ["tr", "en", "de", "fr", "es", "ru", "az"],   # F11 bu sırayla dolaşır
     "dil_tusu": "f11",
     "kaynak_dil": "auto",
@@ -79,11 +86,12 @@ METINLER = {
         "hazir": "Hazır - çeviri bağlantısı çalışıyor ({ornek})",
         "baglanti_yok": "Çeviri bağlantısı kurulamadı: {e}",
         "hata_ayrinti": "Hata: {e} (ayrıntı: hata_kaydi.txt)",
-        "servis_mesgul": "Çeviri servisi meşgul, {sn} sn sonra tekrar denenecek",
+        "servis_mesgul": "Bütün çeviri servisleri meşgul, {sn} sn sonra tekrar denenecek",
         "internet_hatasi": "İnternet bağlantı hatası: {e}",
         "sunucu_hatasi": "Çeviri sunucusu hata verdi ({kod}), {sn} sn bekleniyor",
         "sunucu_beklenmeyen": "Çeviri sunucusu beklenmeyen yanıt: {kod}",
         "yanit_okunamadi": "Çeviri yanıtı okunamadı",
+        "tum_servisler_hata": "Hiçbir çeviri servisine ulaşılamadı ({hata})",
         "keyboard_yok": "'keyboard' paketi yok: pip install keyboard",
         "kisayol_kurulamadi": "Kısayollar kurulamadı (yönetici olarak açın): {e}",
         "hata_on_ek": "HATA - ",
@@ -128,11 +136,12 @@ METINLER = {
         "hazir": "Ready - translation service connected ({ornek})",
         "baglanti_yok": "Could not reach the translation service: {e}",
         "hata_ayrinti": "Error: {e} (details: hata_kaydi.txt)",
-        "servis_mesgul": "Translation service busy, retrying in {sn} s",
+        "servis_mesgul": "All translation services are busy, retrying in {sn} s",
         "internet_hatasi": "Internet connection error: {e}",
         "sunucu_hatasi": "Translation server error ({kod}), waiting {sn} s",
         "sunucu_beklenmeyen": "Unexpected response from translation server: {kod}",
         "yanit_okunamadi": "Could not read the translation response",
+        "tum_servisler_hata": "No translation service could be reached ({hata})",
         "keyboard_yok": "'keyboard' package missing: pip install keyboard",
         "kisayol_kurulamadi": "Hotkeys could not be set (run as administrator): {e}",
         "hata_on_ek": "ERROR - ",
@@ -346,53 +355,325 @@ class CeviriHatasi(Exception):
     pass
 
 
-class Cevirmen:
-    """Google Translate (translate.googleapis.com) ile toplu, hız sınırlı, önbellekli çeviri."""
+class _Saglayici:
+    """Tek bir çeviri servisi. Hız sınırına takılınca bir süre dinlenir."""
 
+    ad = ""
+
+    def __init__(self, oturum):
+        self.oturum = oturum
+        self.bekle_bitis = 0.0
+        self.ceza = 15
+
+    def musait(self):
+        return time.time() >= self.bekle_bitis
+
+    def cezalandir(self, sure=None):
+        self.bekle_bitis = time.time() + (sure if sure is not None else self.ceza)
+        if sure is None:
+            self.ceza = min(self.ceza * 2, 300)
+
+    def basarili(self):
+        self.ceza = 15
+
+    def _kontrol(self, r):
+        if r.status_code == 429 or r.status_code >= 500:
+            self.cezalandir()
+            raise CeviriHatasi(f"{self.ad}: {r.status_code}")
+        if r.status_code != 200:
+            self.cezalandir(60)
+            raise CeviriHatasi(f"{self.ad}: {r.status_code}")
+
+    def _istek(self, yontem, url, **kw):
+        try:
+            return getattr(self.oturum, yontem)(url, timeout=8, **kw)
+        except Exception as e:
+            self.cezalandir(5)
+            raise CeviriHatasi(t("internet_hatasi", e=type(e).__name__))
+
+    def cevir(self, metinler, kaynak, hedef):
+        raise NotImplementedError
+
+
+class GoogleGtx(_Saglayici):
+    ad = "Google"
     URL = "https://translate.googleapis.com/translate_a/single"
-    MIN_ARALIK = 0.7          # iki istek arasında en az bu kadar saniye
 
-    def __init__(self, kaynak, hedef):
+    def _tek(self, metin, kaynak, hedef):
+        r = self._istek("get", self.URL, params={
+            "client": "gtx", "sl": kaynak, "tl": hedef, "dt": "t", "q": metin[:1800]})
+        self._kontrol(r)
+        try:
+            return "".join(p[0] for p in r.json()[0] if p and p[0])
+        except Exception:
+            raise CeviriHatasi(t("yanit_okunamadi"))
+
+    def cevir(self, metinler, kaynak, hedef):
+        birlesik = self._tek("\n".join(metinler), kaynak, hedef)
+        parcalar = [s.strip() for s in birlesik.split("\n")]
+        if len(parcalar) == len(metinler):
+            return parcalar
+        if len(metinler) == 1:
+            return [birlesik.strip()]
+        # Satırlar karıştıysa en uzun birkaç metni tek tek çevir
+        sonuc = [""] * len(metinler)
+        for i in sorted(range(len(metinler)), key=lambda i: -len(metinler[i]))[:4]:
+            sonuc[i] = self._tek(metinler[i], kaynak, hedef).strip()
+        return sonuc
+
+
+class Microsoft(_Saglayici):
+    """Microsoft Translator (Edge tarayıcısının ücretsiz çeviri hizmeti)."""
+
+    ad = "Microsoft"
+    AUTH = "https://edge.microsoft.com/translate/auth"
+    URL = "https://api.cognitive.microsofttranslator.com/translate"
+    KODLAR = {"zh-CN": "zh-Hans", "zh": "zh-Hans"}
+
+    def __init__(self, oturum):
+        super().__init__(oturum)
+        self.jeton = None
+        self.jeton_zamani = 0.0
+
+    def _jeton(self):
+        if not self.jeton or time.time() - self.jeton_zamani > 480:
+            r = self._istek("get", self.AUTH)
+            self._kontrol(r)
+            self.jeton = r.text.strip()
+            self.jeton_zamani = time.time()
+        return self.jeton
+
+    def cevir(self, metinler, kaynak, hedef):
+        params = {"api-version": "3.0", "to": self.KODLAR.get(hedef, hedef)}
+        if kaynak and kaynak != "auto":
+            params["from"] = self.KODLAR.get(kaynak, kaynak)
+        govde = [{"Text": m[:4000]} for m in metinler]
+        for deneme in range(2):
+            r = self._istek("post", self.URL, params=params, json=govde,
+                            headers={"Authorization": "Bearer " + self._jeton()})
+            if r.status_code == 401 and deneme == 0:
+                self.jeton = None      # jetonun süresi dolmuş, yenile
+                continue
+            break
+        self._kontrol(r)
+        try:
+            return [o["translations"][0]["text"] for o in r.json()]
+        except Exception:
+            raise CeviriHatasi(t("yanit_okunamadi"))
+
+
+class GoogleSozluk(_Saglayici):
+    """Google'ın Chrome eklentisi için kullanılan ayrı adresi (ayrı bir hız sınırı vardır)."""
+
+    ad = "Google 2"
+    URL = "https://clients5.google.com/translate_a/t"
+
+    def cevir(self, metinler, kaynak, hedef):
+        params = [("client", "dict-chrome-ex"), ("sl", kaynak), ("tl", hedef)]
+        params += [("q", m[:1800]) for m in metinler]
+        if sum(len(m) for m in metinler) < 1500:
+            r = self._istek("get", self.URL, params=params)
+        else:
+            r = self._istek("post", self.URL, data=params)
+        self._kontrol(r)
+        try:
+            veri = r.json()
+            if isinstance(veri, str):
+                veri = [veri]
+            sonuc = [o[0] if isinstance(o, list) else o for o in veri]
+        except Exception:
+            raise CeviriHatasi(t("yanit_okunamadi"))
+        if len(sonuc) != len(metinler):
+            raise CeviriHatasi(t("yanit_okunamadi"))
+        return [str(s).strip() for s in sonuc]
+
+
+class Lingva(_Saglayici):
+    """Lingva Translate: açık kaynaklı Google çeviri arayüzü. Birden fazla gönüllü sunucusu denenir."""
+
+    ad = "Lingva"
+    SUNUCULAR = ["lingva.ml", "lingva.lunar.icu", "translate.plausibility.cloud", "lingva.garudalinux.org"]
+
+    def __init__(self, oturum):
+        super().__init__(oturum)
+        self.sira = 0
+
+    def cevir(self, metinler, kaynak, hedef):
+        from urllib.parse import quote
+        birlesik = "\n".join(m[:1500] for m in metinler)
+        son_hata = None
+        for _ in range(len(self.SUNUCULAR)):
+            sunucu = self.SUNUCULAR[self.sira % len(self.SUNUCULAR)]
+            url = f"https://{sunucu}/api/v1/{kaynak or 'auto'}/{hedef}/{quote(birlesik, safe='')}"
+            try:
+                r = self.oturum.get(url, timeout=8)
+                if r.status_code == 200:
+                    metin = r.json().get("translation", "")
+                    parcalar = [s.strip() for s in metin.split("\n")]
+                    if len(parcalar) == len(metinler):
+                        return parcalar
+                    if len(metinler) == 1:
+                        return [metin.strip()]
+                    raise CeviriHatasi(t("yanit_okunamadi"))
+                son_hata = f"{self.ad} ({sunucu}): {r.status_code}"
+            except CeviriHatasi:
+                raise
+            except Exception as e:
+                son_hata = f"{self.ad} ({sunucu}): {type(e).__name__}"
+            self.sira += 1          # bu sunucu çalışmadı, sıradakine geç
+        self.cezalandir()
+        raise CeviriHatasi(son_hata or self.ad)
+
+
+class MyMemory(_Saglayici):
+    """MyMemory: anahtarsız ücretsiz çeviri. 'mymemory_eposta' ayarı günlük kotayı artırır."""
+
+    ad = "MyMemory"
+    URL = "https://api.mymemory.translated.net/get"
+
+    def __init__(self, oturum, eposta=""):
+        super().__init__(oturum)
+        self.eposta = eposta
+
+    def cevir(self, metinler, kaynak, hedef):
+        kaynak = "en" if not kaynak or kaynak == "auto" else kaynak
+        sonuc = []
+        for m in metinler:
+            params = {"q": m[:480], "langpair": f"{kaynak}|{hedef}"}
+            if self.eposta:
+                params["de"] = self.eposta
+            r = self._istek("get", self.URL, params=params)
+            self._kontrol(r)
+            try:
+                veri = r.json()
+            except Exception:
+                raise CeviriHatasi(t("yanit_okunamadi"))
+            if str(veri.get("responseStatus")) == "429" or "QUOTA" in str(veri.get("responseDetails", "")).upper():
+                self.cezalandir(3600)       # günlük kota doldu
+                raise CeviriHatasi(f"{self.ad}: kota")
+            sonuc.append(html.unescape(veri.get("responseData", {}).get("translatedText", "")).strip())
+        return sonuc
+
+
+class DeepL(_Saglayici):
+    """DeepL API (isteğe bağlı): ayarlar.json'a 'deepl_anahtar' yazılırsa ilk sırada kullanılır."""
+
+    ad = "DeepL"
+
+    def __init__(self, oturum, anahtar):
+        super().__init__(oturum)
+        self.anahtar = anahtar
+        ucretsiz = anahtar.endswith(":fx")
+        self.url = "https://api-free.deepl.com/v2/translate" if ucretsiz else "https://api.deepl.com/v2/translate"
+
+    def cevir(self, metinler, kaynak, hedef):
+        hedef_kod = {"en": "EN-US", "pt": "PT-PT", "zh-CN": "ZH"}.get(hedef, hedef.upper())
+        veri = [("text", m[:4000]) for m in metinler] + [("target_lang", hedef_kod)]
+        if kaynak and kaynak != "auto":
+            veri.append(("source_lang", kaynak.split("-")[0].upper()))
+        r = self._istek("post", self.url, data=veri,
+                        headers={"Authorization": "DeepL-Auth-Key " + self.anahtar})
+        if r.status_code == 456:            # aylık kota doldu
+            self.cezalandir(3600)
+            raise CeviriHatasi(f"{self.ad}: kota")
+        self._kontrol(r)
+        try:
+            return [o["text"] for o in r.json()["translations"]]
+        except Exception:
+            raise CeviriHatasi(t("yanit_okunamadi"))
+
+
+class LibreTranslate(_Saglayici):
+    """LibreTranslate: tamamen açık kaynak. 'libretranslate_url' (ve gerekirse anahtar) ayarlanırsa kullanılır."""
+
+    ad = "LibreTranslate"
+
+    def __init__(self, oturum, url, anahtar=""):
+        super().__init__(oturum)
+        self.url = url.rstrip("/") + "/translate"
+        self.anahtar = anahtar
+
+    def cevir(self, metinler, kaynak, hedef):
+        govde = {"q": [m[:2000] for m in metinler], "source": kaynak or "auto",
+                 "target": {"zh-CN": "zh"}.get(hedef, hedef), "format": "text"}
+        if self.anahtar:
+            govde["api_key"] = self.anahtar
+        r = self._istek("post", self.url, json=govde)
+        self._kontrol(r)
+        try:
+            cevap = r.json()["translatedText"]
+        except Exception:
+            raise CeviriHatasi(t("yanit_okunamadi"))
+        return cevap if isinstance(cevap, list) else [cevap]
+
+
+class Cevirmen:
+    """Birden fazla ücretsiz servisi sırayla dener: biri sınıra takılırsa hemen diğerine geçer.
+    Toplu çeviri yapar, sonuçları önbellekte tutar."""
+
+    MIN_ARALIK = 0.6          # iki istek arasında en az bu kadar saniye
+
+    def __init__(self, kaynak, hedef, ayarlar=None):
         import requests
         self.oturum = requests.Session()
         self.oturum.headers["User-Agent"] = (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+            "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0")
         self.kaynak = kaynak or "auto"
         self.hedef = hedef
         self.onbellek = {}
         self.son_istek = 0.0
-        self.bekle_bitis = 0.0
-        self.ceza = 10
+        self.saglayicilar = self._servisleri_kur(ayarlar or {})
+        self.aktif = ""
 
-    # ---- tek bir HTTP isteği ----
-    def _istek(self, metin):
-        simdi = time.time()
-        if simdi < self.bekle_bitis:
-            raise CeviriHatasi(
-                t("servis_mesgul", sn=int(self.bekle_bitis - simdi)))
-        bekle = self.son_istek + self.MIN_ARALIK - simdi
+    def _servisleri_kur(self, a):
+        """Ayarlardaki sıraya göre servisleri hazırlar. Anahtar isteyenler yalnızca anahtar varsa eklenir."""
+        o = self.oturum
+        hazir = {
+            "google": lambda: GoogleGtx(o),
+            "microsoft": lambda: Microsoft(o),
+            "google2": lambda: GoogleSozluk(o),
+            "lingva": lambda: Lingva(o),
+            "mymemory": lambda: MyMemory(o, a.get("mymemory_eposta", "")),
+            "deepl": lambda: DeepL(o, a["deepl_anahtar"]) if a.get("deepl_anahtar") else None,
+            "libretranslate": lambda: (LibreTranslate(o, a["libretranslate_url"], a.get("libretranslate_anahtar", ""))
+                                       if a.get("libretranslate_url") else None),
+        }
+        sira = a.get("ceviri_servisleri") or ["deepl", "google", "microsoft", "google2",
+                                               "lingva", "mymemory", "libretranslate"]
+        liste = []
+        for ad in sira:
+            kur = hazir.get(str(ad).lower())
+            servis = kur() if kur else None
+            if servis:
+                liste.append(servis)
+        return liste or [GoogleGtx(o), Microsoft(o)]
+
+    def _servislerle_cevir(self, metinler):
+        bekle = self.son_istek + self.MIN_ARALIK - time.time()
         if bekle > 0:
             time.sleep(bekle)
-        self.son_istek = time.time()
-        try:
-            r = self.oturum.get(self.URL, timeout=8, params={
-                "client": "gtx", "sl": self.kaynak, "tl": self.hedef, "dt": "t",
-                "q": metin[:1800]})
-        except Exception as e:
-            raise CeviriHatasi(t("internet_hatasi", e=type(e).__name__))
-        if r.status_code == 429 or r.status_code >= 500:
-            self.bekle_bitis = time.time() + self.ceza
-            self.ceza = min(self.ceza * 2, 120)
-            raise CeviriHatasi(t("sunucu_hatasi", kod=r.status_code, sn=self.ceza // 2))
-        if r.status_code != 200:
-            raise CeviriHatasi(t("sunucu_beklenmeyen", kod=r.status_code))
-        self.ceza = 10
-        try:
-            veri = r.json()
-            return "".join(p[0] for p in veri[0] if p and p[0])
-        except Exception:
-            raise CeviriHatasi(t("yanit_okunamadi"))
+        hatalar = []
+        for s in self.saglayicilar:
+            if not s.musait():
+                continue
+            self.son_istek = time.time()
+            try:
+                sonuc = s.cevir(metinler, self.kaynak, self.hedef)
+            except CeviriHatasi as e:
+                hatalar.append(str(e))
+                continue
+            except Exception as e:
+                s.cezalandir(30)
+                hatalar.append(f"{s.ad}: {type(e).__name__}")
+                continue
+            s.basarili()
+            self.aktif = s.ad
+            return sonuc
+        if not any(s.musait() for s in self.saglayicilar):
+            kalan = int(max(0, min(s.bekle_bitis for s in self.saglayicilar) - time.time())) + 1
+            raise CeviriHatasi(t("servis_mesgul", sn=kalan))
+        raise CeviriHatasi(t("tum_servisler_hata", hata="; ".join(hatalar)))
 
     # ---- önbellek: OCR'ın küçük farklarını aynı metin say ----
     def _onbellekte_bul(self, metin):
@@ -410,20 +691,15 @@ class Cevirmen:
         sonuc = {m: self._onbellekte_bul(m) for m in dict.fromkeys(metinler)}
         eksik = [m for m, c in sonuc.items() if c is None]
         if eksik:
-            # Hepsini tek istekte gönder: her blok bir satır
-            parcalar = [s.strip() for s in self._istek("\n".join(eksik)).split("\n")]
-            if len(parcalar) == len(eksik):
-                for m, c in zip(eksik, parcalar):
-                    sonuc[m] = self.onbellek[m] = c
-            else:  # satırlar karıştıysa en önemli birkaçını tek tek çevir
-                for m in sorted(eksik, key=len, reverse=True)[:4]:
-                    sonuc[m] = self.onbellek[m] = self._istek(m).strip()
+            for m, c in zip(eksik, self._servislerle_cevir(eksik)):
+                sonuc[m] = self.onbellek[m] = c
         if len(self.onbellek) > 3000:
             self.onbellek.clear()
         return [sonuc.get(m) or "" for m in metinler]
 
     def baglanti_testi(self):
-        return self._istek("Hello, how are you?")
+        cevap = self._servislerle_cevir(["Hello, how are you?"])[0]
+        return f"{self.aktif}: {cevap}"
 
 
 def hata_kaydet(metin):
@@ -463,7 +739,7 @@ class Tarayici(threading.Thread):
         self.cikti.put(("durum", t("ocr_yukleniyor")))
         try:
             okuyucu = Okuyucu(self.ayarlar["min_guven"])
-            cevirmen = Cevirmen(self.ayarlar["kaynak_dil"], self.ayarlar["hedef_dil"])
+            cevirmen = Cevirmen(self.ayarlar["kaynak_dil"], self.ayarlar["hedef_dil"], self.ayarlar)
         except Exception as e:
             self.cikti.put(("hata", t("baslatilamadi", e=e)))
             return
@@ -474,7 +750,7 @@ class Tarayici(threading.Thread):
             hata_kaydet("Bağlantı testi: " + str(e))
             self.cikti.put(("hata", t("baglanti_yok", e=e)))
 
-        with mss.mss() as ekran:
+        with (getattr(mss, "MSS", None) or mss.mss)() as ekran:
             ana_ekran = ekran.monitors[1]
             son_alan = None
             while not self.dur.is_set():
@@ -563,7 +839,7 @@ class Kaplama:
         self.kok = kok
         self.ayarlar = ayarlar
         import mss
-        with mss.mss() as e:
+        with (getattr(mss, "MSS", None) or mss.mss)() as e:
             sanal = e.monitors[0]     # tüm monitörleri kapsayan alan
         self.ox, self.oy = sanal["left"], sanal["top"]
         kok.overrideredirect(True)

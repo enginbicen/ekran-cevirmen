@@ -23,10 +23,16 @@ requests               Apache-2.0                     https://github.com/psf/req
 keyboard               MIT                            https://github.com/boppreh/keyboard
 Python / Tkinter       PSF License / Tcl-Tk (BSD tarzı)  https://www.python.org
 
-Çeviri hizmeti
---------------
-Çeviriler Google Translate hizmeti üzerinden yapılır. Google Translate bir yazılım
-kütüphanesi değil, Google'a ait bir çevrim içi hizmettir; kullanımı Google'ın
-hizmet koşullarına tabidir. Makine çevirileri hatalı olabilir.
+Çeviri hizmetleri
+-----------------
+Çeviriler aşağıdaki çevrim içi hizmetlerden biri üzerinden yapılır. Bunlar yazılım
+kütüphanesi değil, sahiplerine ait hizmetlerdir; kullanımları her hizmetin kendi
+koşullarına tabidir. Makine çevirileri hatalı olabilir.
+- Google Translate (Google)
+- Microsoft Translator (Microsoft)
+- Lingva Translate (açık kaynak, AGPL-3.0, gönüllü sunucular) https://github.com/thedaviddelta/lingva-translate
+- MyMemory (Translated srl) https://mymemory.translated.net
+- DeepL API (DeepL SE), yalnızca kullanıcı kendi anahtarını girerse
+- LibreTranslate (açık kaynak, AGPL-3.0), yalnızca kullanıcı bir sunucu adresi girerse https://github.com/LibreTranslate/LibreTranslate
 
 Lisans metinlerinin tamamına yukarıdaki kaynak bağlantılarından ulaşılabilir.

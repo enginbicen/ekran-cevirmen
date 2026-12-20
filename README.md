@@ -13,7 +13,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#kurulum)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
-[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.2-blueviolet)](#)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-6.3-blueviolet)](#)
 [![Dil](https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-E30A17)](#kontrol-paneli)
 
 [Neler yapabilir?](#neler-yapabilir) · [Kurulum](#kurulum) · [Kullanım](#kullanım) · [SSS](#sık-sorulan-sorular)
@@ -67,6 +67,10 @@ Ekranın köşesinde duran küçük bir pencereden her şeyi yönetirsin:
 - **Son çeviri** kutusu: kaçırdığın cümleyi geri oku
 - Bütün kısayol tuşlarının listesi
 - **Arayüz dili:** Türkçe veya English
+
+### 🔁 7 çeviri servisi, kesintisiz çeviri
+Tek bir servise bağlı kalmaz. Biri "çok fazla istek" derse ya da çalışmazsa program beklemeden sıradakine geçer:
+**Google**, **Microsoft Translator**, **Google (ikinci adres)**, açık kaynaklı **Lingva Translate**, **MyMemory**, ayrıca isteğe bağlı olarak **DeepL** (kendi ücretsiz API anahtarınla, en yüksek kalite) ve açık kaynaklı **LibreTranslate** (kendi sunucunla).
 
 ### 🛡️ Oyunu ve kaydını bozmaz
 - Çeviri katmanı **fare tıklamalarını geçirir**, oyunda farenle her şeyi yapmaya devam edersin.
@@ -171,7 +175,7 @@ Hayır, yalnızca Windows bilgisayarlarda çalışır.
 <details>
 <summary><b>Çeviri gelmiyor, "sunucu hatası" diyor.</b></summary>
 
-İnternet bağlantını kontrol et. Program çok sık istek gönderirse çeviri servisi kısa süreliğine sınırlama yapabilir. Program bu durumda kendisi bekleyip tekrar dener. Sorun sürerse klasördeki `hata_kaydi.txt` dosyasını [Issues](../../issues) bölümünden paylaş.
+İnternet bağlantını kontrol et. Ücretsiz servisler yoğunlukta "çok fazla istek" (429) diyebilir; program bu durumda otomatik olarak sıradaki servise geçer. Hepsi aynı anda meşgulse kısa süre bekleyip tekrar dener. Sürekli sorun yaşıyorsan `ayarlar.json` dosyasına ücretsiz bir DeepL anahtarı eklemek en kesin çözümdür. Sorun sürerse klasördeki `hata_kaydi.txt` dosyasını [Issues](../../issues) bölümünden paylaş.
 </details>
 
 ## Ayarlar
@@ -186,11 +190,15 @@ Hayır, yalnızca Windows bilgisayarlarda çalışır.
 | `kaynak` | `pencere` (aktif pencere) veya `ekran` (tüm ana ekran) |
 | `tarama_araligi_sn` | Ekranın kaç saniyede bir okunacağı |
 | `min_guven` | Yazı tanıma güven eşiği (0–1) |
+| `ceviri_servisleri` | Servislerin denenme sırası, ör. `["deepl", "microsoft", "google"]` |
+| `deepl_anahtar` | İsteğe bağlı [DeepL API](https://www.deepl.com/pro-api) anahtarı (ücretsiz plan ayda 500.000 karakter). Girilirse ilk sırada kullanılır |
+| `mymemory_eposta` | İsteğe bağlı: MyMemory'nin günlük ücretsiz kotasını artırır |
+| `libretranslate_url` / `libretranslate_anahtar` | İsteğe bağlı: kendi ya da bildiğin bir [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) sunucusu |
 
 ## Bilinen sınırlamalar
 
 - Yalnızca Windows'ta çalışır (Windows 10 2004+ veya Windows 11 önerilir).
-- Çeviriler Google Translate ile yapılır, internet bağlantısı gerekir. Makine çevirisi bazen isimleri ya da deyimleri yanlış çevirebilir.
+- Çeviri için internet bağlantısı gerekir. Makine çevirisi bazen isimleri ya da deyimleri yanlış çevirebilir.
 - Altyazısı kapalı oyunlarda ya da sadece sesli konuşmalarda çevrilecek yazı olmadığı için çalışmaz.
 - Özel tam ekran (Exclusive Fullscreen) modunda çeviriler oyunun arkasında kalabilir.
 
@@ -225,7 +233,7 @@ Bu program aşağıdaki açık kaynak projeler sayesinde mümkün oldu:
 - [requests](https://github.com/psf/requests): internet bağlantısı
 - [keyboard](https://github.com/boppreh/keyboard): oyun içinde çalışan kısayol tuşları
 - [Python](https://www.python.org) ve Tkinter
-- Google Translate: çeviri hizmeti
+- Çeviri hizmetleri: Google Translate, Microsoft Translator, [Lingva Translate](https://github.com/thedaviddelta/lingva-translate), [MyMemory](https://mymemory.translated.net), [DeepL](https://www.deepl.com), [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate)
 
 Üçüncü taraf lisansları için [LISANSLAR.txt](LISANSLAR.txt) dosyasına bak.
 

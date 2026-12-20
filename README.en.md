@@ -13,7 +13,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)](#installation)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/version-6.2-blueviolet)](#)
+[![Version](https://img.shields.io/badge/version-6.3-blueviolet)](#)
 [![Interface](https://img.shields.io/badge/interface-English%20%7C%20T%C3%BCrk%C3%A7e-E30A17)](#control-panel)
 
 [What can it do?](#what-can-it-do) · [Installation](#installation) · [Usage](#usage) · [FAQ](#faq)
@@ -67,6 +67,10 @@ A small window in the corner of the screen lets you manage everything:
 - **Last translation** box: re-read a line you missed
 - A list of all hotkeys
 - **Interface language:** English or Türkçe
+
+### 🔁 7 translation services, no interruptions
+It never depends on a single service. If one says "too many requests" or fails, the program instantly moves to the next:
+**Google**, **Microsoft Translator**, **Google (second endpoint)**, open-source **Lingva Translate**, **MyMemory**, plus optionally **DeepL** (with your own free API key, best quality) and open-source **LibreTranslate** (your own server).
 
 ### 🛡️ Doesn't get in your way
 - The translation overlay is **click-through**, so you keep full control of your game.
@@ -171,7 +175,7 @@ The current text recognition model reads Latin-script languages (English, Spanis
 <details>
 <summary><b>No translation appears and it says "server error".</b></summary>
 
-Check your internet connection. If the program sends requests too often, the translation service may limit it briefly. The program waits and retries on its own. If the problem persists, share the `hata_kaydi.txt` file from the program folder in [Issues](../../issues).
+Check your internet connection. Free services may answer "too many requests" (429) when busy; the program then switches to the next service automatically. If all are busy at once, it waits briefly and retries. For a rock-solid setup, add a free DeepL key to `ayarlar.json`. If the problem persists, share the `hata_kaydi.txt` file from the program folder in [Issues](../../issues).
 </details>
 
 ## Settings
@@ -186,11 +190,15 @@ Most settings are changed from the control panel. Advanced settings live in `aya
 | `kaynak` | `pencere` (active window) or `ekran` (whole main screen) |
 | `tarama_araligi_sn` | How often the screen is read, in seconds |
 | `min_guven` | Text recognition confidence threshold (0–1) |
+| `ceviri_servisleri` | Order in which services are tried, e.g. `["deepl", "microsoft", "google"]` |
+| `deepl_anahtar` | Optional [DeepL API](https://www.deepl.com/pro-api) key (free plan: 500,000 characters/month). Used first when set |
+| `mymemory_eposta` | Optional: raises MyMemory's free daily quota |
+| `libretranslate_url` / `libretranslate_anahtar` | Optional: your own or a known [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) server |
 
 ## Known limitations
 
 - Runs on Windows only (Windows 10 2004+ or Windows 11 recommended).
-- Translations use Google Translate and need an internet connection. Machine translation can get names or idioms wrong.
+- Translation needs an internet connection. Machine translation can get names or idioms wrong.
 - It can't help when subtitles are turned off or dialogue is voice-only, because there is no text to read.
 - In exclusive fullscreen mode, translations may end up behind the game.
 - The interface is available in English and Turkish.
@@ -226,7 +234,7 @@ This program is made possible by these open-source projects:
 - [requests](https://github.com/psf/requests): internet connection
 - [keyboard](https://github.com/boppreh/keyboard): hotkeys that work in-game
 - [Python](https://www.python.org) and Tkinter
-- Google Translate: translation service
+- Translation services: Google Translate, Microsoft Translator, [Lingva Translate](https://github.com/thedaviddelta/lingva-translate), [MyMemory](https://mymemory.translated.net), [DeepL](https://www.deepl.com), [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate)
 
 See [LISANSLAR.txt](LISANSLAR.txt) for third-party licenses.
 

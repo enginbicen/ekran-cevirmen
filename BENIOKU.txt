@@ -1,4 +1,4 @@
-EKRAN ÇEVİRMEN v6.2 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
+EKRAN ÇEVİRMEN v6.3 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
 Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen  ·  https://www.linkedin.com/in/enginbicen/
 ==============================================================================
 
@@ -38,7 +38,10 @@ KISAYOLLAR (panel olmadan da çalışır)
 - Çeviri yazının ekrana gelmesinden yaklaşık 1 saniye sonra görünür (bilgisayarın hızına bağlı).
 - Netflix, Disney+ gibi korumalı videolar ekran görüntüsünde siyah çıktığı için okunamaz.
   YouTube ve normal video dosyalarında çalışır.
-- Çeviri Google Translate ile yapılır, internet gerekir. Makine çevirisi bazen hatalı olabilir.
+- Çeviri için internet gerekir. Program 7 çeviri servisini sırayla dener (Google, Microsoft,
+  Google 2, Lingva, MyMemory, isteğe bağlı DeepL ve LibreTranslate). Biri meşgulse sıradakine geçer.
+  En kesin çözüm: ayarlar.json'a ücretsiz bir DeepL API anahtarı yaz ("deepl_anahtar").
+  Makine çevirisi bazen hatalı olabilir.
 - Açılışta sol üstte "çeviri bağlantısı çalışıyor" yazısını görmelisin. Görmezsen
   klasördeki hata_kaydi.txt dosyasının içeriğini gönder.
 
@@ -69,5 +72,5 @@ Bu program aşağıdaki açık kaynak projeler sayesinde mümkün oldu. Emeği g
 - requests — internet bağlantısı
 - keyboard (BoppreH) — oyun içinde çalışan kısayol tuşları
 - Python ve Tkinter — programlama dili ve arayüz
-- Google Translate — çeviri hizmeti
+- Çeviri hizmetleri: Google Translate, Microsoft Translator, Lingva Translate, MyMemory, DeepL, LibreTranslate
 Lisans ayrıntıları LISANSLAR.txt dosyasındadır.
