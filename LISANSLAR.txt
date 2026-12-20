@@ -1,5 +1,5 @@
 EKRAN ÇEVİRMEN — ÜÇÜNCÜ TARAF YAZILIM LİSANSLARI
-Geliştirici: Engin BİÇEN · https://github.com/enginbicen
+Geliştirici: Engin BİÇEN · https://github.com/enginbicen · https://www.linkedin.com/in/enginbicen/
 ====================================================
 
 Ekran Çevirmen aşağıdaki açık kaynak yazılımları kullanır. Bu yazılımlar program

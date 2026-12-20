@@ -3,10 +3,11 @@
 #  Ekran Çevirmen
 #  Geliştirici : Engin BİÇEN
 #  GitHub      : https://github.com/enginbicen
+#  LinkedIn    : https://www.linkedin.com/in/enginbicen/
 #  Üçüncü taraf lisansları ve teşekkürler: LISANSLAR.txt
 # ==========================================================================
 """
-Ekran Çevirmen v6 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
+Ekran Çevirmen v6.1 - Ekrandaki yabancı yazıları otomatik ve anlık olarak Türkçeye çevirir.
 Hiçbir alan seçmen gerekmez: oyun, video, menü, altyazı... aktif pencerede
 görünen bütün yazıları bulur ve Türkçesini orijinalin üstüne yazar.
 
@@ -30,15 +31,17 @@ import threading
 import time
 import tkinter as tk
 
-SURUM = "6.0"
+SURUM = "6.1"
 GELISTIRICI = "Engin BİÇEN"
 GITHUB = "https://github.com/enginbicen"
+LINKEDIN = "https://www.linkedin.com/in/enginbicen/"
 IMZA = f"Ekran Çevirmen v{SURUM}  ·  {GELISTIRICI}  ·  github.com/enginbicen"
 
 AYAR_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayarlar.json")
 
 VARSAYILAN_AYARLAR = {
     "hedef_dil": "tr",
+    "arayuz_dili": "tr",          # panel ve mesajların dili: "tr" veya "en"
     "dil_listesi": ["tr", "en", "de", "fr", "es", "ru", "az"],   # F11 bu sırayla dolaşır
     "dil_tusu": "f11",
     "kaynak_dil": "auto",
@@ -57,12 +60,129 @@ VARSAYILAN_AYARLAR = {
     "altyazi_yazi_boyutu": 22,
 }
 
-DIL_ADLARI = {
-    "tr": "Türkçe", "en": "İngilizce", "de": "Almanca", "fr": "Fransızca",
-    "es": "İspanyolca", "it": "İtalyanca", "pt": "Portekizce", "ru": "Rusça",
-    "az": "Azerice", "nl": "Felemenkçe", "pl": "Lehçe", "uk": "Ukraynaca",
-    "ja": "Japonca", "ko": "Korece", "zh-CN": "Çince", "ar": "Arapça",
+DIL_KODLARI = ["tr", "en", "de", "fr", "es", "it", "pt", "ru",
+               "az", "nl", "pl", "uk", "ja", "ko", "zh-CN", "ar"]
+
+# --------------------------------------------------------------------------
+# Arayüz dilleri. Yeni bir dil eklemek için "en" bloğunu kopyalayıp çevirmen yeterli.
+# --------------------------------------------------------------------------
+ARAYUZ_DILLERI = {"tr": "Türkçe", "en": "English"}
+
+METINLER = {
+    "tr": {
+        "diller": ["Türkçe", "İngilizce", "Almanca", "Fransızca", "İspanyolca", "İtalyanca",
+                   "Portekizce", "Rusça", "Azerice", "Felemenkçe", "Lehçe", "Ukraynaca",
+                   "Japonca", "Korece", "Çince", "Arapça"],
+        "on_ek": "Ekran Çevirmen: ",
+        "ocr_yukleniyor": "OCR modeli yükleniyor...",
+        "baslatilamadi": "Başlatılamadı: {e}",
+        "hazir": "Hazır - çeviri bağlantısı çalışıyor ({ornek})",
+        "baglanti_yok": "Çeviri bağlantısı kurulamadı: {e}",
+        "hata_ayrinti": "Hata: {e} (ayrıntı: hata_kaydi.txt)",
+        "servis_mesgul": "Çeviri servisi meşgul, {sn} sn sonra tekrar denenecek",
+        "internet_hatasi": "İnternet bağlantı hatası: {e}",
+        "sunucu_hatasi": "Çeviri sunucusu hata verdi ({kod}), {sn} sn bekleniyor",
+        "sunucu_beklenmeyen": "Çeviri sunucusu beklenmeyen yanıt: {kod}",
+        "yanit_okunamadi": "Çeviri yanıtı okunamadı",
+        "keyboard_yok": "'keyboard' paketi yok: pip install keyboard",
+        "kisayol_kurulamadi": "Kısayollar kurulamadı (yönetici olarak açın): {e}",
+        "hata_on_ek": "HATA - ",
+        "ceviri_dili": "Çeviri dili: {ad}",
+        "mod_altyazi": "Mod: sadece altyazılar",
+        "mod_hepsi": "Mod: ekrandaki bütün yazılar",
+        "gorunum_alt": "Görünüm: alt bant",
+        "gorunum_ust": "Görünüm: yazının üstünde",
+        "duraklatildi": "Duraklatıldı (F9 ile devam)",
+        "calisiyor": "Çalışıyor",
+        "arayuz_degisti": "Arayüz dili: Türkçe",
+        "baslatiliyor": "Başlatılıyor...",
+        "b_ceviri_dili": "ÇEVİRİ DİLİ",
+        "b_arayuz_dili": "ARAYÜZ DİLİ",
+        "b_ne": "NE ÇEVRİLSİN?",
+        "r_altyazi": "Sadece altyazılar",
+        "r_hepsi": "Bütün yazılar",
+        "b_gorunum": "ÇEVİRİ NASIL GÖRÜNSÜN?",
+        "r_ust": "Yazının üstünde",
+        "r_alt": "Alt bantta",
+        "b_saydamlik": "SAYDAMLIK",
+        "d_duraklat": "⏸ Duraklat",
+        "d_devam": "▶ Devam et",
+        "d_gizle": "Gizle",
+        "d_goster": "Göster",
+        "b_son": "SON ÇEVİRİ",
+        "b_kisayol": "KISAYOL TUŞLARI (oyun içinde de çalışır)",
+        "k_dil": "Çeviri dilini değiştir",
+        "k_mod": "Altyazılar / bütün yazılar",
+        "k_gorunum": "Yazının üstünde / alt bant",
+        "k_gizle": "Çevirileri gizle / göster",
+        "k_duraklat": "Duraklat / devam et",
+        "k_cik": "Programı kapat",
+    },
+    "en": {
+        "diller": ["Turkish", "English", "German", "French", "Spanish", "Italian",
+                   "Portuguese", "Russian", "Azerbaijani", "Dutch", "Polish", "Ukrainian",
+                   "Japanese", "Korean", "Chinese", "Arabic"],
+        "on_ek": "Ekran Çevirmen: ",
+        "ocr_yukleniyor": "Loading OCR model...",
+        "baslatilamadi": "Could not start: {e}",
+        "hazir": "Ready - translation service connected ({ornek})",
+        "baglanti_yok": "Could not reach the translation service: {e}",
+        "hata_ayrinti": "Error: {e} (details: hata_kaydi.txt)",
+        "servis_mesgul": "Translation service busy, retrying in {sn} s",
+        "internet_hatasi": "Internet connection error: {e}",
+        "sunucu_hatasi": "Translation server error ({kod}), waiting {sn} s",
+        "sunucu_beklenmeyen": "Unexpected response from translation server: {kod}",
+        "yanit_okunamadi": "Could not read the translation response",
+        "keyboard_yok": "'keyboard' package missing: pip install keyboard",
+        "kisayol_kurulamadi": "Hotkeys could not be set (run as administrator): {e}",
+        "hata_on_ek": "ERROR - ",
+        "ceviri_dili": "Translation language: {ad}",
+        "mod_altyazi": "Mode: subtitles only",
+        "mod_hepsi": "Mode: all text on screen",
+        "gorunum_alt": "View: bottom bar",
+        "gorunum_ust": "View: over the text",
+        "duraklatildi": "Paused (F9 to resume)",
+        "calisiyor": "Running",
+        "arayuz_degisti": "Interface language: English",
+        "baslatiliyor": "Starting...",
+        "b_ceviri_dili": "TRANSLATE TO",
+        "b_arayuz_dili": "INTERFACE LANGUAGE",
+        "b_ne": "WHAT TO TRANSLATE?",
+        "r_altyazi": "Subtitles only",
+        "r_hepsi": "All text",
+        "b_gorunum": "HOW TO SHOW IT?",
+        "r_ust": "Over the text",
+        "r_alt": "Bottom bar",
+        "b_saydamlik": "OPACITY",
+        "d_duraklat": "⏸ Pause",
+        "d_devam": "▶ Resume",
+        "d_gizle": "Hide",
+        "d_goster": "Show",
+        "b_son": "LAST TRANSLATION",
+        "b_kisayol": "HOTKEYS (work in-game too)",
+        "k_dil": "Change translation language",
+        "k_mod": "Subtitles / all text",
+        "k_gorunum": "Over the text / bottom bar",
+        "k_gizle": "Hide / show translations",
+        "k_duraklat": "Pause / resume",
+        "k_cik": "Quit",
+    },
 }
+
+ARAYUZ = {"dil": "tr"}   # o anki arayüz dili (Uygulama ayarlardan doldurur)
+
+
+def t(anahtar, **degerler):
+    """Arayüz metnini seçili dilde döndürür."""
+    tablo = METINLER.get(ARAYUZ["dil"], METINLER["tr"])
+    metin = tablo.get(anahtar, METINLER["tr"].get(anahtar, anahtar))
+    return metin.format(**degerler) if degerler else metin
+
+
+def dil_adi(kod):
+    tablo = METINLER.get(ARAYUZ["dil"], METINLER["tr"])["diller"]
+    return tablo[DIL_KODLARI.index(kod)] if kod in DIL_KODLARI else kod
+
 
 ANAHTAR_RENK = "#010203"          # kaplama penceresinde saydam olan renk
 
@@ -219,7 +339,7 @@ class Cevirmen:
         simdi = time.time()
         if simdi < self.bekle_bitis:
             raise CeviriHatasi(
-                f"Çeviri servisi meşgul, {int(self.bekle_bitis - simdi)} sn sonra tekrar denenecek")
+                t("servis_mesgul", sn=int(self.bekle_bitis - simdi)))
         bekle = self.son_istek + self.MIN_ARALIK - simdi
         if bekle > 0:
             time.sleep(bekle)
@@ -229,19 +349,19 @@ class Cevirmen:
                 "client": "gtx", "sl": self.kaynak, "tl": self.hedef, "dt": "t",
                 "q": metin[:1800]})
         except Exception as e:
-            raise CeviriHatasi(f"İnternet bağlantı hatası: {type(e).__name__}")
+            raise CeviriHatasi(t("internet_hatasi", e=type(e).__name__))
         if r.status_code == 429 or r.status_code >= 500:
             self.bekle_bitis = time.time() + self.ceza
             self.ceza = min(self.ceza * 2, 120)
-            raise CeviriHatasi(f"Çeviri sunucusu hata verdi ({r.status_code}), {self.ceza // 2} sn bekleniyor")
+            raise CeviriHatasi(t("sunucu_hatasi", kod=r.status_code, sn=self.ceza // 2))
         if r.status_code != 200:
-            raise CeviriHatasi(f"Çeviri sunucusu beklenmeyen yanıt: {r.status_code}")
+            raise CeviriHatasi(t("sunucu_beklenmeyen", kod=r.status_code))
         self.ceza = 10
         try:
             veri = r.json()
             return "".join(p[0] for p in veri[0] if p and p[0])
         except Exception:
-            raise CeviriHatasi("Çeviri yanıtı okunamadı")
+            raise CeviriHatasi(t("yanit_okunamadi"))
 
     # ---- önbellek: OCR'ın küçük farklarını aynı metin say ----
     def _onbellekte_bul(self, metin):
@@ -309,19 +429,19 @@ class Tarayici(threading.Thread):
         import numpy as np
 
         time.sleep(3)   # açılışta imza birkaç saniye görünsün
-        self.cikti.put(("durum", "OCR modeli yükleniyor..."))
+        self.cikti.put(("durum", t("ocr_yukleniyor")))
         try:
             okuyucu = Okuyucu(self.ayarlar["min_guven"])
             cevirmen = Cevirmen(self.ayarlar["kaynak_dil"], self.ayarlar["hedef_dil"])
         except Exception as e:
-            self.cikti.put(("hata", f"Başlatılamadı: {e}"))
+            self.cikti.put(("hata", t("baslatilamadi", e=e)))
             return
         try:
             ornek = cevirmen.baglanti_testi()
-            self.cikti.put(("durum", f"Hazır - çeviri bağlantısı çalışıyor ({ornek})"))
+            self.cikti.put(("durum", t("hazir", ornek=ornek)))
         except CeviriHatasi as e:
             hata_kaydet("Bağlantı testi: " + str(e))
-            self.cikti.put(("durum", f"Çeviri bağlantısı kurulamadı: {e}"))
+            self.cikti.put(("hata", t("baglanti_yok", e=e)))
 
         with mss.mss() as ekran:
             ana_ekran = ekran.monitors[1]
@@ -377,7 +497,7 @@ class Tarayici(threading.Thread):
                         ceviriler = cevirmen.toplu_cevir([b[4] for b in bloklar]) if bloklar else []
                     except CeviriHatasi as e:
                         hata_kaydet(str(e))
-                        self.cikti.put(("durum", str(e)))
+                        self.cikti.put(("uyari", str(e)))
                         self.son_kucuk = None      # ekran değişmese de tekrar dene
                         time.sleep(1.0)
                         continue
@@ -400,7 +520,7 @@ class Tarayici(threading.Thread):
                 except Exception as e:
                     import traceback
                     hata_kaydet(traceback.format_exc())
-                    self.cikti.put(("durum", f"Hata: {e} (ayrıntı: hata_kaydi.txt)"))
+                    self.cikti.put(("hata", t("hata_ayrinti", e=e)))
                     time.sleep(1.5)
 
 
@@ -522,7 +642,7 @@ class Kaplama:
         self.tuval.delete("durum")
         if not metin:
             return
-        on_ek = "" if metin.startswith("Ekran Çevirmen") else "Ekran Çevirmen: "
+        on_ek = "" if metin.startswith("Ekran Çevirmen") else t("on_ek")
         yazi = self.tuval.create_text(20, 20, text=on_ek + metin, anchor="nw",
                                       fill="#FFD54F", font=("Segoe UI", 13, "bold"),
                                       tags="durum")
@@ -548,7 +668,7 @@ class KontrolPaneli:
     SOLUK = "#9AA0A6"
     VURGU = "#3A7BD5"
 
-    def __init__(self, uyg):
+    def __init__(self, uyg, konum=None):
         self.uyg = uyg
         a = uyg.ayarlar
         self.p = p = tk.Toplevel(uyg.kok)
@@ -588,7 +708,7 @@ class KontrolPaneli:
         durum.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 10))
         self.nokta = tk.Label(durum, text="●", bg=self.KART, fg="#FFB300", font=(F, 12))
         self.nokta.pack(side="left")
-        self.durum_yazi = tk.Label(durum, text="Başlatılıyor...", bg=self.KART, fg=self.YAZI,
+        self.durum_yazi = tk.Label(durum, text=t("baslatiliyor"), bg=self.KART, fg=self.YAZI,
                                    font=(F, 10), anchor="w", wraplength=290, justify="left")
         self.durum_yazi.pack(side="left", padx=(6, 0), fill="x")
 
@@ -601,11 +721,10 @@ class KontrolPaneli:
             satir += 1
 
         # --- çeviri dili ---
-        baslik("ÇEVİRİ DİLİ")
-        self.dil_kodlari = list(DIL_ADLARI)
-        self.dil_secim = tk.StringVar(value=DIL_ADLARI.get(a["hedef_dil"], a["hedef_dil"]))
+        baslik(t("b_ceviri_dili"))
+        self.dil_secim = tk.StringVar(value=dil_adi(a["hedef_dil"]))
         kutu = ttk.Combobox(dis, textvariable=self.dil_secim, state="readonly", width=30,
-                            values=[DIL_ADLARI[k] for k in self.dil_kodlari],
+                            values=[dil_adi(k) for k in DIL_KODLARI],
                             style="Koyu.TCombobox", font=(F, 10))
         kutu.grid(row=satir, column=0, columnspan=2, sticky="ew")
         kutu.bind("<<ComboboxSelected>>", self._dil_secildi)
@@ -623,17 +742,22 @@ class KontrolPaneli:
                                highlightthickness=0).pack(side="left", padx=(0, 10))
             satir += 1
 
-        baslik("NE ÇEVRİLSİN?")
+        baslik(t("b_ne"))
         self.mod = tk.StringVar(value=a["okuma_modu"])
-        secenekler(self.mod, [("altyazi", "Sadece altyazılar"), ("hepsi", "Bütün yazılar")],
+        secenekler(self.mod, [("altyazi", t("r_altyazi")), ("hepsi", t("r_hepsi"))],
                    lambda: uyg._mod_ayarla(self.mod.get()))
 
-        baslik("ÇEVİRİ NASIL GÖRÜNSÜN?")
+        baslik(t("b_gorunum"))
         self.gorunum = tk.StringVar(value=a["gorunum"])
-        secenekler(self.gorunum, [("yerinde", "Yazının üstünde"), ("altyazi", "Alt bantta")],
+        secenekler(self.gorunum, [("yerinde", t("r_ust")), ("altyazi", t("r_alt"))],
                    lambda: uyg._gorunum_ayarla(self.gorunum.get()))
 
-        baslik("SAYDAMLIK")
+        baslik(t("b_arayuz_dili"))
+        self.arayuz = tk.StringVar(value=a.get("arayuz_dili", "tr"))
+        secenekler(self.arayuz, list(ARAYUZ_DILLERI.items()),
+                   lambda: uyg._arayuz_dili_ayarla(self.arayuz.get()))
+
+        baslik(t("b_saydamlik"))
         self.saydam = tk.Scale(dis, from_=40, to=100, orient="horizontal", showvalue=True,
                                bg=self.ARKA, fg=self.YAZI, troughcolor=self.KART,
                                highlightthickness=0, bd=0, sliderrelief="flat",
@@ -652,13 +776,13 @@ class KontrolPaneli:
             return tk.Button(dugmeler, text=metin, command=komut, bg=renk, fg="white",
                              activebackground=renk, activeforeground="white", relief="flat",
                              font=(F, 10, "bold"), padx=10, pady=6, cursor="hand2", bd=0)
-        self.duraklat_dugme = dugme("⏸ Duraklat", lambda: uyg._komut("duraklat"), self.VURGU)
+        self.duraklat_dugme = dugme(t("d_duraklat"), lambda: uyg._komut("duraklat"), self.VURGU)
         self.duraklat_dugme.pack(side="left", expand=True, fill="x", padx=(0, 4))
-        self.gizle_dugme = dugme("Gizle", lambda: uyg._komut("gizle"), "#3C4048")
+        self.gizle_dugme = dugme(t("d_gizle"), lambda: uyg._komut("gizle"), "#3C4048")
         self.gizle_dugme.pack(side="left", expand=True, fill="x", padx=(4, 0))
 
         # --- son çeviri ---
-        baslik("SON ÇEVİRİ")
+        baslik(t("b_son"))
         self.son = tk.Label(dis, text="—", bg=self.KART, fg=self.YAZI, font=(F, 10),
                             wraplength=300, justify="left", anchor="nw", padx=8, pady=6,
                             height=3)
@@ -666,14 +790,14 @@ class KontrolPaneli:
         satir += 1
 
         # --- kısayollar ---
-        baslik("KISAYOL TUŞLARI (oyun içinde de çalışır)")
+        baslik(t("b_kisayol"))
         tuslar = [
-            (a.get("dil_tusu", "f11").upper(), "Çeviri dilini değiştir"),
-            ("F8", "Altyazılar / bütün yazılar"),
-            ("F6", "Yazının üstünde / alt bant"),
-            ("F7", "Çevirileri gizle / göster"),
-            ("F9", "Duraklat / devam et"),
-            ("F10", "Programı kapat"),
+            (a.get("dil_tusu", "f11").upper(), t("k_dil")),
+            ("F8", t("k_mod")),
+            ("F6", t("k_gorunum")),
+            ("F7", t("k_gizle")),
+            ("F9", t("k_duraklat")),
+            ("F10", t("k_cik")),
         ]
         kisa = tk.Frame(dis, bg=self.ARKA)
         kisa.grid(row=satir, column=0, columnspan=2, sticky="w")
@@ -690,16 +814,21 @@ class KontrolPaneli:
         satir += 1
         tk.Label(dis, text=GELISTIRICI, bg=self.ARKA, fg=self.YAZI, font=(F, 10, "bold")
                  ).grid(row=satir, column=0, sticky="w")
-        link = tk.Label(dis, text="github.com/enginbicen", bg=self.ARKA, fg="#6EA8FE",
-                        font=(F, 9, "underline"), cursor="hand2")
-        link.grid(row=satir, column=1, sticky="e")
-        link.bind("<Button-1>", lambda e: __import__("webbrowser").open(GITHUB))
+        baglantilar = tk.Frame(dis, bg=self.ARKA)
+        baglantilar.grid(row=satir, column=1, sticky="e")
+        for yazi, adres in (("GitHub", GITHUB), ("LinkedIn", LINKEDIN)):
+            link = tk.Label(baglantilar, text=yazi, bg=self.ARKA, fg="#6EA8FE",
+                            font=(F, 9, "underline"), cursor="hand2")
+            link.pack(side="left", padx=(10, 0))
+            link.bind("<Button-1>", lambda e, u=adres: __import__("webbrowser").open(u))
 
         dis.columnconfigure(0, weight=1)
         p.update_idletasks()
-        # sağ alt köşeye yerleştir
-        g, y = p.winfo_reqwidth(), p.winfo_reqheight()
-        p.geometry(f"+{p.winfo_screenwidth() - g - 30}+{max(20, p.winfo_screenheight() - y - 90)}")
+        if konum:
+            p.geometry(f"+{konum[0]}+{konum[1]}")
+        else:  # sağ alt köşeye yerleştir
+            g, y = p.winfo_reqwidth(), p.winfo_reqheight()
+            p.geometry(f"+{p.winfo_screenwidth() - g - 30}+{max(20, p.winfo_screenheight() - y - 90)}")
         self.hwnd = self._ayarla()
 
     def _ayarla(self):
@@ -715,21 +844,21 @@ class KontrolPaneli:
 
     def _dil_secildi(self, _):
         ad = self.dil_secim.get()
-        for kod, isim in DIL_ADLARI.items():
-            if isim == ad:
+        for kod in DIL_KODLARI:
+            if dil_adi(kod) == ad:
                 self.uyg._dil_ayarla(kod)
                 break
 
     def yenile(self):
         a = self.uyg.ayarlar
-        self.dil_secim.set(DIL_ADLARI.get(a["hedef_dil"], a["hedef_dil"]))
+        self.dil_secim.set(dil_adi(a["hedef_dil"]))
         self.mod.set(a["okuma_modu"])
         self.gorunum.set(a["gorunum"])
         calisiyor = self.uyg.tarayici.calisiyor.is_set()
-        self.duraklat_dugme.configure(text="⏸ Duraklat" if calisiyor else "▶ Devam et",
+        self.duraklat_dugme.configure(text=t("d_duraklat") if calisiyor else t("d_devam"),
                                       bg=self.VURGU if calisiyor else "#2E9E5B",
                                       activebackground=self.VURGU if calisiyor else "#2E9E5B")
-        self.gizle_dugme.configure(text="Göster" if self.uyg.kaplama.gizli else "Gizle")
+        self.gizle_dugme.configure(text=t("d_goster") if self.uyg.kaplama.gizli else t("d_gizle"))
 
     def durum(self, metin, tur="bilgi"):
         renk = {"bilgi": "#34C759", "uyari": "#FFB300", "hata": "#FF453A"}[tur]
@@ -745,11 +874,12 @@ class Uygulama:
     def __init__(self):
         dpi_farkindaligini_ac()
         self.ayarlar = ayarlari_yukle()
+        ARAYUZ["dil"] = self.ayarlar.get("arayuz_dili", "tr")
         self.kuyruk = queue.Queue()
         self.kok = tk.Tk()
         self.kok.title(f"Ekran Çevirmen v{SURUM} - {GELISTIRICI}")
         self.kaplama = Kaplama(self.kok, self.ayarlar)
-        haric = {h for h in (self.kaplama.hwnd,
+        self.haric = haric = {h for h in (self.kaplama.hwnd,
                              ctypes.windll.kernel32.GetConsoleWindow() if WINDOWS else None) if h}
         self.tarayici = Tarayici(self.ayarlar, self.kuyruk, haric)
         self.panel = KontrolPaneli(self)
@@ -762,7 +892,7 @@ class Uygulama:
         try:
             import keyboard
         except ImportError:
-            self.kuyruk.put(("hata", "'keyboard' paketi yok: pip install keyboard"))
+            self.kuyruk.put(("hata", t("keyboard_yok")))
             return
         k = lambda komut: (lambda: self.kuyruk.put(("komut", komut)))
         try:
@@ -773,15 +903,12 @@ class Uygulama:
             keyboard.add_hotkey("f9", k("duraklat"))
             keyboard.add_hotkey("f10", k("cik"))
         except Exception as e:
-            self.kuyruk.put(("hata", f"Kısayollar kurulamadı (yönetici olarak açın): {e}"))
+            self.kuyruk.put(("hata", t("kisayol_kurulamadi", e=e)))
 
     def _durum(self, metin, kalici=False, tur=None):
         print(metin)
         if tur is None:
-            dusuk = metin.lower()
-            tur = ("hata" if ("hata" in dusuk or "kurulamadı" in dusuk) else
-                   "uyari" if ("meşgul" in dusuk or "duraklat" in dusuk or "yükleniyor" in dusuk)
-                   else "bilgi")
+            tur = "bilgi"
         self.panel.durum(metin, tur)
         self.kaplama.durum_goster(metin)
         if self._durum_zamani:
@@ -799,9 +926,11 @@ class Uygulama:
                     if veri and veri[1]:
                         self.panel.son_ceviri("\n".join(b[4] for b in veri[1]))
                 elif tur == "durum":
-                    self._durum(veri)
+                    self._durum(veri, tur="uyari" if veri == t("ocr_yukleniyor") else "bilgi")
+                elif tur == "uyari":
+                    self._durum(veri, tur="uyari")
                 elif tur == "hata":
-                    self._durum("HATA - " + veri, kalici=True, tur="hata")
+                    self._durum(t("hata_on_ek") + veri, kalici=True, tur="hata")
                 elif tur == "komut":
                     self._komut(veri)
         except queue.Empty:
@@ -813,7 +942,7 @@ class Uygulama:
         self.ayarlar["hedef_dil"] = kod
         ayarlari_kaydet(self.ayarlar)
         self.kaplama.ciz(None)
-        self._durum(f"Çeviri dili: {DIL_ADLARI.get(kod, kod)}")
+        self._durum(t("ceviri_dili", ad=dil_adi(kod)))
         self.panel.yenile()
 
     def _mod_ayarla(self, mod):
@@ -821,15 +950,35 @@ class Uygulama:
         ayarlari_kaydet(self.ayarlar)
         self.tarayici.sifirla()
         self.kaplama.ciz(None)
-        self._durum("Mod: " + ("sadece altyazılar" if mod == "altyazi" else "ekrandaki bütün yazılar"))
+        self._durum(t("mod_altyazi") if mod == "altyazi" else t("mod_hepsi"))
         self.panel.yenile()
 
     def _gorunum_ayarla(self, gorunum):
         self.ayarlar["gorunum"] = gorunum
         ayarlari_kaydet(self.ayarlar)
         self.kaplama.ciz(self.kaplama.son_veri)
-        self._durum("Görünüm: " + ("alt bant" if gorunum == "altyazi" else "yazının üstünde"))
+        self._durum(t("gorunum_alt") if gorunum == "altyazi" else t("gorunum_ust"))
         self.panel.yenile()
+
+    def _arayuz_dili_ayarla(self, kod):
+        """Paneli seçilen dilde yeniden kurar; konumu ve son çeviriyi korur."""
+        if kod == ARAYUZ["dil"]:
+            return
+        ARAYUZ["dil"] = kod
+        self.ayarlar["arayuz_dili"] = kod
+        ayarlari_kaydet(self.ayarlar)
+        eski = self.panel
+        konum = (eski.p.winfo_x(), eski.p.winfo_y())
+        son = eski.son.cget("text")
+        if eski.hwnd:
+            self.haric.discard(eski.hwnd)
+        eski.p.destroy()
+        self.panel = KontrolPaneli(self, konum)
+        if self.panel.hwnd:
+            self.haric.add(self.panel.hwnd)
+        self.panel.son_ceviri(son if son != "—" else "")
+        self.panel.yenile()
+        self._durum(t("arayuz_degisti"))
 
     def _saydamlik_ayarla(self, deger):
         self.ayarlar["saydamlik"] = deger
@@ -852,11 +1001,11 @@ class Uygulama:
             if self.tarayici.calisiyor.is_set():
                 self.tarayici.calisiyor.clear()
                 self.kaplama.ciz(None)
-                self._durum("Duraklatıldı (F9 ile devam)", kalici=True, tur="uyari")
+                self._durum(t("duraklatildi"), kalici=True, tur="uyari")
             else:
                 self.tarayici.sifirla()
                 self.tarayici.calisiyor.set()
-                self._durum("Çalışıyor")
+                self._durum(t("calisiyor"))
             self.panel.yenile()
         elif komut == "cik":
             self.tarayici.dur.set()
@@ -866,7 +1015,9 @@ class Uygulama:
     def calistir(self):
         print("=" * 64)
         print(f"  Ekran Çevirmen v{SURUM}")
-        print(f"  Geliştirici: {GELISTIRICI}  |  {GITHUB}")
+        print(f"  Geliştirici: {GELISTIRICI}")
+        print(f"  GitHub  : {GITHUB}")
+        print(f"  LinkedIn: {LINKEDIN}")
         print("=" * 64)
         print(__doc__)
         self.kaplama.durum_goster(IMZA)

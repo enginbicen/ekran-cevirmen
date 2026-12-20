@@ -11,7 +11,7 @@ Hiçbir alan seçmen gerekmez. Ekran Çevirmen öndeki pencereye (oyun, video oy
 - **Otomatik altyazı algılama:** Altyazıların çıktığı alt bandı kendisi okur; menüleri ve HUD yazılarını atlar.
 - **Bütün yazılar modu:** İstersen menüler dahil ekrandaki tüm yazıları çevirir.
 - **Film altyazısı görünümü:** Opak siyah kutu, ortalanmış büyük beyaz yazı; orijinal altyazıyı örter.
-- **Kontrol paneli:** Dil, mod, görünüm, saydamlık, duraklat/gizle, son çeviri ve kısayollar tek pencerede.
+- **Kontrol paneli:** Türkçe veya İngilizce arayüz; dil, mod, görünüm, saydamlık, duraklat/gizle, son çeviri ve kısayollar tek pencerede.
 - **16 dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Azerice ve diğerleri. F11 ile hızlıca geçiş.
 - **Oyunu engellemez:** Çeviri katmanı fare tıklamalarını oyuna geçirir; panel ve çeviriler ekran kaydına girmez.
 - **Yerel OCR:** Yazı tanıma internetsiz, bilgisayarında çalışır (RapidOCR). Sadece çeviri için internet gerekir.
@@ -91,6 +91,11 @@ Bu program aşağıdaki açık kaynak projeler sayesinde mümkün oldu:
 
 Bu proje [MIT Lisansı](LICENSE) ile yayınlanmıştır.
 
+Copyright © 2026 **Engin BİÇEN** · [GitHub](https://github.com/enginbicen) · [LinkedIn](https://www.linkedin.com/in/enginbicen/)
+
 ## Geliştirici
 
-**Engin BİÇEN** · [github.com/enginbicen](https://github.com/enginbicen)
+**Engin BİÇEN**
+
+- GitHub: [github.com/enginbicen](https://github.com/enginbicen)
+- LinkedIn: [linkedin.com/in/enginbicen](https://www.linkedin.com/in/enginbicen/)

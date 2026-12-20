@@ -1,5 +1,5 @@
-EKRAN ÇEVİRMEN v6 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
-Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen
+EKRAN ÇEVİRMEN v6.1 — Ekrandaki yabancı yazıları otomatik olarak Türkçeye çevirir
+Geliştirici: Engin BİÇEN  ·  https://github.com/enginbicen  ·  https://www.linkedin.com/in/enginbicen/
 ==============================================================================
 
 Hiçbir şey seçmen gerekmez. Program öndeki pencereye (oyun, video oynatıcı,
@@ -15,6 +15,7 @@ KURULUM (bir kez)
 
 KONTROL PANELİ
 Program açılınca ekranın sağ altında küçük bir kontrol paneli görünür. Buradan:
+- Arayüz dilini (Türkçe / English) seçebilir,
 - Çeviri dilini listeden seçebilir,
 - Sadece altyazıların mı yoksa bütün yazıların mı çevrileceğini seçebilir,
 - Çevirinin yazının üstünde mi alt bantta mı görüneceğini seçebilir,
@@ -55,7 +56,8 @@ AYARLAR (ayarlar.json, ilk kapanıştan sonra oluşur)
 GELİŞTİRİCİ
 - Engin BİÇEN
 - GitHub: https://github.com/enginbicen
-Hata bildirimi ve öneriler için GitHub sayfamdan ulaşabilirsin.
+- LinkedIn: https://www.linkedin.com/in/enginbicen/
+Hata bildirimi ve öneriler için GitHub veya LinkedIn sayfamdan ulaşabilirsin.
 
 ÖZEL TEŞEKKÜRLER
 Bu program aşağıdaki açık kaynak projeler sayesinde mümkün oldu. Emeği geçen herkese teşekkürler:
