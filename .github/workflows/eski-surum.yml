@@ -1,0 +1,61 @@
+name: Eski sürümü yayınla
+
+# Geçmişteki bir sürümü, o günkü koduyla GitHub Releases sayfasına ekler.
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm numarası (ör. 6.3)"
+        required: true
+      commit:
+        description: "O sürümün tam commit kimliği (SHA)"
+        required: true
+      notlar:
+        description: "Sürüm notları"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - name: Kaynak paketi (README ve lisanslar dahil)
+        run: |
+          git archive --format=zip --prefix="ekran-cevirmen-v${{ inputs.surum }}/" \
+            -o "ekran-cevirmen-v${{ inputs.surum }}.zip" HEAD
+          unzip -l "ekran-cevirmen-v${{ inputs.surum }}.zip"
+
+      - name: Sürümü yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.surum }}
+          target_commitish: ${{ inputs.commit }}
+          name: "Ekran Çevirmen v${{ inputs.surum }} (Python)"
+          make_latest: "false"
+          files: |
+            ekran-cevirmen-v${{ inputs.surum }}.zip
+            README.md
+            LICENSE
+          body: |
+            ## Ekran Çevirmen v${{ inputs.surum }}
+
+            ${{ inputs.notlar }}
+
+            ### ⬇️ Kurulum (Python ile)
+            1. [Python 3.10+](https://www.python.org/downloads/) kur ("Add python.exe to PATH" işaretli).
+            2. `ekran-cevirmen-v${{ inputs.surum }}.zip` dosyasını indirip bir klasöre çıkar.
+            3. `baslat.bat` dosyasına çift tıkla. İlk açılışta gerekli paketleri kendisi kurar.
+
+            Paketin içinde README, BENIOKU, LICENSE (MIT) ve LISANSLAR dosyaları vardır.
+
+            > 💡 Python kurmadan kullanmak istersen en son sürümdeki **EkranCevirmen.exe**'yi indir: [Son sürüm](https://github.com/enginbicen/ekran-cevirmen/releases/latest)
+
+            Geliştirici: **Engin BİÇEN** · [GitHub](https://github.com/enginbicen) · [LinkedIn](https://www.linkedin.com/in/enginbicen/)

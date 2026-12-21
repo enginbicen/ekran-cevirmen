@@ -53,7 +53,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force paket | Out-Null
           Copy-Item dist\EkranCevirmen.exe paket\
-          Copy-Item BENIOKU.txt, LICENSE, LISANSLAR.txt paket\
+          Copy-Item README.md, README.en.md, BENIOKU.txt, LICENSE, LISANSLAR.txt paket\
           Compress-Archive -Path paket\* -DestinationPath "EkranCevirmen-v$env:SURUM-Windows.zip" -Force
 
       - name: Derleme çıktısı
@@ -75,6 +75,9 @@ jobs:
           files: |
             dist/EkranCevirmen.exe
             EkranCevirmen-v${{ env.SURUM }}-Windows.zip
+            README.md
+            LICENSE
+            LISANSLAR.txt
           body: |
             ## 🎮 Ekran Çevirmen v${{ env.SURUM }}
 
@@ -86,6 +89,8 @@ jobs:
             3. Oyununu ya da videonu aç. Altyazılar kendiliğinden çevrilir.
 
             > ⚠️ **"Windows kişisel bilgisayarınızı korudu" uyarısı çıkarsa:** **Ek bilgi** → **Yine de çalıştır**'a bas. Program açık kaynaklı ve imzasız olduğu için Windows bu uyarıyı gösterir. Kaynak kodun tamamı bu depoda.
+
+            📦 **`EkranCevirmen-v${{ env.SURUM }}-Windows.zip`** paketinde .exe ile birlikte README, BENIOKU, LICENSE (MIT) ve LISANSLAR dosyaları da vardır. Belgeler ayrıca aşağıda tek tek indirilebilir.
 
             İlk açılış, yazı tanıma modeli açıldığı için birkaç saniye sürebilir. Ayarlar ve hata kaydı `.exe` ile aynı klasöre kaydedilir.
 
